@@ -1,0 +1,109 @@
+{% load static humanize %}<!DOCTYPE html>
+<html lang="es" data-bs-theme="{% if request.user.tema_oscuro %}dark{% else %}light{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ titulo|default:"Seguimiento Académico" }}{% endblock %} · WISSEN</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.0/css/buttons.bootstrap5.min.css">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="barra-lateral" id="barraLateral">
+    <div class="marca">
+      <span class="marca-logo">W</span>
+      <div class="marca-texto">
+        <strong>WISSEN</strong>
+        <small>Seguimiento Académico</small>
+      </div>
+    </div>
+    <nav class="nav-lateral">
+      <span class="nav-seccion">Dashboards</span>
+      <a href="{% url 'dashboard:principal' %}" class="{% if request.resolver_match.url_name == 'principal' %}activo{% endif %}"><i class="bi bi-speedometer2"></i> Ejecutivo</a>
+      <a href="{% url 'dashboard:carrera' %}" class="{% if request.resolver_match.url_name == 'carrera' %}activo{% endif %}"><i class="bi bi-mortarboard"></i> Por carrera</a>
+      <a href="{% url 'dashboard:curso' %}" class="{% if request.resolver_match.url_name == 'curso' %}activo{% endif %}"><i class="bi bi-journal-bookmark"></i> Por curso</a>
+      <a href="{% url 'dashboard:docente' %}" class="{% if request.resolver_match.url_name == 'docente' %}activo{% endif %}"><i class="bi bi-person-video3"></i> Por docente</a>
+      <a href="{% url 'dashboard:estudiante' %}" class="{% if request.resolver_match.url_name == 'estudiante' %}activo{% endif %}"><i class="bi bi-people"></i> Estudiantes</a>
+      <span class="nav-seccion">Gestión</span>
+      <a href="{% url 'indicadores:lista' %}"><i class="bi bi-bullseye"></i> Indicadores (BSC)</a>
+      {% if user.puede_cargar_datos %}
+      <a href="{% url 'cargas:nueva' %}"><i class="bi bi-cloud-arrow-up"></i> Nueva carga</a>
+      {% endif %}
+      <a href="{% url 'cargas:historico' %}"><i class="bi bi-clock-history"></i> Histórico de cargas</a>
+      <a href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-arrow-down"></i> Reportes</a>
+      {% if user.puede_administrar_usuarios %}
+      <span class="nav-seccion">Administración</span>
+      <a href="{% url 'authentication:usuarios' %}"><i class="bi bi-person-gear"></i> Usuarios</a>
+      <a href="/admin/" target="_blank"><i class="bi bi-sliders"></i> Configuración</a>
+      {% endif %}
+    </nav>
+    <div class="pie-lateral">
+      <small>{{ PERIODO_VIGENTE|default:"Sin período activo" }}</small>
+    </div>
+  </aside>
+
+  <div class="contenido">
+    <header class="barra-superior">
+      <button class="btn btn-sm btn-icono" id="btnMenu" aria-label="Menú"><i class="bi bi-list"></i></button>
+      <div class="titulo-pagina">
+        <h1>{% block encabezado %}{{ titulo }}{% endblock %}</h1>
+        {% block subtitulo %}{% endblock %}
+      </div>
+      <div class="acciones-superior">
+        <button class="btn btn-sm btn-icono" id="btnTema" title="Modo claro / oscuro"><i class="bi bi-moon-stars"></i></button>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-usuario dropdown-toggle" data-bs-toggle="dropdown">
+            <span class="avatar">{{ user.first_name|first|default:user.username|first|upper }}</span>
+            <span class="d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-secondary">{{ user.get_rol_display }}</span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'authentication:logout' %}"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="area-trabajo">
+      {% if messages %}
+        {% for mensaje in messages %}
+        <div class="alert alert-{{ mensaje.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ mensaje }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      {% endif %}
+      {% block contenido %}{% endblock %}
+    </main>
+    <footer class="pie-pagina">
+      <span>© {% now "Y" %} Instituto Superior Tecnicoempresarial WISSEN · Sistema de Seguimiento Académico v1.0</span>
+    </footer>
+  </div>
+</div>
+{% else %}
+  {% block contenido_publico %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.0/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.print.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

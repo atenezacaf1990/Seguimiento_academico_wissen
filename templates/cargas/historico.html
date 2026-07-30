@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta">
+  <div class="tarjeta-cabecera">
+    <h2><i class="bi bi-clock-history text-primary"></i> Histórico de cargas</h2>
+    {% if user.puede_cargar_datos %}
+    <a href="{% url 'cargas:nueva' %}" class="btn btn-sm btn-primary" style="background:var(--wissen-primario);border:0"><i class="bi bi-plus-lg"></i> Nueva carga</a>
+    {% endif %}
+  </div>
+  <div class="tarjeta-cuerpo">
+    <table class="table table-hover w-100" id="tablaCargas">
+      <thead><tr>
+        <th>#</th><th>Tipo</th><th>Archivo</th><th>Corte</th><th>Estado</th>
+        <th class="text-end">Registros</th><th class="text-end">OK</th><th class="text-end">Error</th>
+        <th>Vigente</th><th>Usuario</th><th>Fecha</th><th></th>
+      </tr></thead>
+      <tbody>
+        {% for carga in cargas %}
+        <tr>
+          <td>{{ carga.id }}</td>
+          <td>{{ carga.tipo_carga.nombre }}</td>
+          <td class="small">{{ carga.nombre_original|truncatechars:38 }}</td>
+          <td>{{ carga.fecha_corte|date:'d/m/Y' }}</td>
+          <td>
+            {% if carga.estado == 'PROCESADO' %}<span class="chip exito">{{ carga.get_estado_display }}</span>
+            {% elif carga.estado == 'ERROR' %}<span class="chip peligro">{{ carga.get_estado_display }}</span>
+            {% else %}<span class="chip advertencia">{{ carga.get_estado_display }}</span>{% endif %}
+          </td>
+          <td class="text-end">{{ carga.total_registros }}</td>
+          <td class="text-end">{{ carga.registros_ok }}</td>
+          <td class="text-end">{{ carga.registros_error }}</td>
+          <td>{% if carga.vigente %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-dash-circle text-secondary"></i>{% endif %}</td>
+          <td class="small">{{ carga.creado_por|default:'—' }}</td>
+          <td class="small">{{ carga.creado_en|date:'d/m/Y H:i' }}</td>
+          <td><a href="{% url 'cargas:detalle' carga.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>document.addEventListener("DOMContentLoaded", () => WISSEN.tabla("#tablaCargas", { order: [[0, "desc"]] }));</script>
+{% endblock %}

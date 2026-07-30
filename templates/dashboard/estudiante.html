@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block contenido %}
+{% include "includes/_filtros.html" %}
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="kpi">
+      <div class="kpi-etiqueta"><i class="bi bi-people"></i> Estudiantes registrados</div>
+      <div class="kpi-valor">{{ total_estudiantes }}</div>
+      <div class="kpi-meta">Provenientes de las cargas del EVA</div>
+    </div>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta-cabecera">
+    <h2><i class="bi bi-person-exclamation text-danger"></i> Estudiantes sin conexión</h2>
+    <span class="text-secondary small">Ordenados por días de inactividad</span>
+  </div>
+  <div class="tarjeta-cuerpo">
+    <table class="table table-hover w-100" id="tablaEstudiantes">
+      <thead><tr><th>Estudiante</th><th>Correo</th><th>Carrera</th><th>Nivel</th><th>Curso</th><th>Último acceso</th><th class="text-end">Días</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+  const datos = await WISSEN.obtener("/api/v1/tablas/inactividad/estudiantes/");
+  WISSEN.tabla("#tablaEstudiantes", {
+    data: datos.data, order: [[6, "desc"]], pageLength: 25,
+    columns: [{ data: "nombre" }, { data: "email" }, { data: "carrera" }, { data: "nivel" },
+              { data: "curso" }, { data: "ultimo_acceso" },
+              { data: "dias", className: "text-end",
+                render: function (v) {
+                  const clase = v > 30 ? "peligro" : v > 20 ? "advertencia" : "neutro";
+                  return '<span class="chip ' + clase + '">' + v + "</span>";
+                } }],
+  });
+});
+</script>
+{% endblock %}

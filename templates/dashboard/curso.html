@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block contenido %}
+<form class="filtros mb-3" method="get" id="formFiltros">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label for="fecha_corte">Fecha de corte</label>
+      <select class="form-select form-select-sm" name="fecha_corte" id="fecha_corte">
+        {% for fecha in fechas_disponibles %}
+        <option value="{{ fecha|date:'Y-m-d' }}" {% if fecha|date:'Y-m-d' == fecha_corte|date:'Y-m-d' %}selected{% endif %}>{{ fecha|date:'d/m/Y' }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="carrera">Carrera</label>
+      <select class="form-select form-select-sm" name="carrera" id="carrera">
+        <option value="">Todas</option>
+        {% for c in carreras %}<option value="{{ c.id }}" {% if filtro_carrera == c.id|stringformat:'s' %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label for="curso">Curso</label>
+      <select class="form-select form-select-sm" name="curso" id="curso">
+        <option value="">Seleccione un curso…</option>
+        {% for c in cursos %}<option value="{{ c.id }}" {% if filtro_curso == c.id|stringformat:'s' %}selected{% endif %}>{{ c.materia }} — {{ c.carrera.codigo }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</form>
+
+{% if curso %}
+<div class="tarjeta mb-3">
+  <div class="tarjeta-cabecera">
+    <h2><i class="bi bi-journal-bookmark text-primary"></i> {{ curso.materia }}</h2>
+    <span class="chip neutro">{{ curso.carrera.nombre }} · {{ curso.nivel.nombre|default:'Sin nivel' }} · {{ curso.get_jornada_display }}</span>
+  </div>
+</div>
+<div class="row g-3 mb-3" id="contenedorKpis"></div>
+<div class="tarjeta">
+  <div class="tarjeta-cabecera"><h2>Actividades del curso</h2></div>
+  <div class="tarjeta-cuerpo">
+    <table class="table table-hover w-100" id="tablaActividades">
+      <thead><tr><th>Actividad</th><th>Docente</th><th class="text-end">Entregas</th><th class="text-end">Calificadas</th><th class="text-end">Con retro.</th><th class="text-end">Promedio</th></tr></thead>
+      <tbody>
+        {% for registro in actividades %}
+        <tr>
+          <td>{{ registro.actividad.nombre }}</td>
+          <td>{{ registro.docente.nombre_completo }}</td>
+          <td class="text-end">{{ registro.total_entregas }}</td>
+          <td class="text-end">{{ registro.total_calificadas }}</td>
+          <td class="text-end">{{ registro.total_con_retroalimentacion }}</td>
+          <td class="text-end">{{ registro.promedio_calificacion|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">Seleccione un curso para ver su detalle.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  {% if curso %}
+  window.WISSEN_GRAFICOS.pintarKpis("contenedorKpis");
+  WISSEN.tabla("#tablaActividades", { order: [[0, "asc"]] });
+  {% endif %}
+});
+</script>
+{% endblock %}

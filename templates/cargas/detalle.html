@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="tarjeta">
+      <div class="tarjeta-cabecera"><h2>Carga #{{ carga.id }}</h2>
+        {% if carga.estado == 'PROCESADO' %}<span class="chip exito">{{ carga.get_estado_display }}</span>
+        {% elif carga.estado == 'ERROR' %}<span class="chip peligro">{{ carga.get_estado_display }}</span>
+        {% else %}<span class="chip advertencia">{{ carga.get_estado_display }}</span>{% endif %}
+      </div>
+      <div class="tarjeta-cuerpo">
+        <dl class="row small mb-0">
+          <dt class="col-5">Tipo</dt><dd class="col-7">{{ carga.tipo_carga.nombre }}</dd>
+          <dt class="col-5">Archivo</dt><dd class="col-7">{{ carga.nombre_original }}</dd>
+          <dt class="col-5">Formato</dt><dd class="col-7">{{ carga.get_formato_display }}</dd>
+          <dt class="col-5">Fecha de corte</dt><dd class="col-7">{{ carga.fecha_corte|date:'d/m/Y' }}</dd>
+          <dt class="col-5">Período</dt><dd class="col-7">{{ carga.periodo|default:'—' }}</dd>
+          <dt class="col-5">Registros</dt><dd class="col-7">{{ carga.total_registros }}</dd>
+          <dt class="col-5">Procesados</dt><dd class="col-7">{{ carga.registros_ok }} ({{ carga.porcentaje_exito }} %)</dd>
+          <dt class="col-5">Con error</dt><dd class="col-7">{{ carga.registros_error }}</dd>
+          <dt class="col-5">Usuario</dt><dd class="col-7">{{ carga.creado_por|default:'—' }}</dd>
+          <dt class="col-5">Cargado</dt><dd class="col-7">{{ carga.creado_en|date:'d/m/Y H:i' }}</dd>
+          <dt class="col-5">Procesado</dt><dd class="col-7">{{ carga.procesado_en|date:'d/m/Y H:i'|default:'—' }}</dd>
+          <dt class="col-5">Hash SHA-256</dt><dd class="col-7 text-break small">{{ carga.hash_archivo|truncatechars:24 }}</dd>
+        </dl>
+        <hr>
+        <p class="small mb-3">{{ carga.mensaje }}</p>
+        {% if user.puede_cargar_datos %}
+        <form method="post" action="{% url 'cargas:reprocesar' carga.pk %}" data-confirmar="Se volverán a leer los datos del archivo.">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat"></i> Reprocesar</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="tarjeta">
+      <div class="tarjeta-cabecera"><h2>Errores y advertencias ({{ errores|length }})</h2></div>
+      <div class="tarjeta-cuerpo">
+        {% if errores %}
+        <table class="table table-sm table-hover w-100" id="tablaErrores">
+          <thead><tr><th>Fila</th><th>Columna</th><th>Valor</th><th>Mensaje</th></tr></thead>
+          <tbody>
+            {% for error in errores %}
+            <tr><td>{{ error.fila|default:'—' }}</td><td>{{ error.columna }}</td><td class="small">{{ error.valor }}</td><td class="small">{{ error.mensaje }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-success mb-0"><i class="bi bi-check-circle"></i> La carga se procesó sin errores.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>document.addEventListener("DOMContentLoaded", function () { if (document.querySelector("#tablaErrores")) WISSEN.tabla("#tablaErrores", { order: [[0, "asc"]] }); });</script>
+{% endblock %}

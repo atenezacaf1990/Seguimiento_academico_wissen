@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h2 class="h5 mb-1">Balanced Scorecard institucional</h2>
+    <p class="text-secondary small mb-0">Fase 1 en producción: Dimensión 1 · Docencia e interacción. Las demás dimensiones quedan registradas para las siguientes fases.</p>
+  </div>
+  {% if user.puede_cargar_datos %}
+  <form method="post" action="{% url 'indicadores:recalcular' %}" data-confirmar="Se recalcularán todos los indicadores con los datos vigentes.">
+    {% csrf_token %}
+    <button class="btn btn-sm btn-primary" style="background:var(--wissen-primario);border:0"><i class="bi bi-arrow-repeat"></i> Recalcular indicadores</button>
+  </form>
+  {% endif %}
+</div>
+
+{% for dimension in dimensiones %}
+<div class="tarjeta mb-3">
+  <div class="tarjeta-cabecera">
+    <h2><i class="bi {{ dimension.icono }} text-primary"></i> {{ dimension }}</h2>
+    <span class="chip {% if dimension.numero == 1 %}exito{% else %}neutro{% endif %}">
+      {% if dimension.numero == 1 %}Fase 1 · activa{% else %}Fase futura{% endif %}
+    </span>
+  </div>
+  <div class="tarjeta-cuerpo p-0">
+    <table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Código</th><th>Indicador</th><th>Métrica</th><th>Unidad</th><th class="text-end">Meta</th><th>Fuente</th><th>Estado</th></tr></thead>
+      <tbody>
+      {% for atributo in dimension.atributos.all %}
+        <tr class="table-light"><td colspan="7" class="fw-semibold small">{{ atributo.codigo }} · {{ atributo.nombre }}</td></tr>
+        {% for indicador in atributo.indicadores.all %}
+        <tr>
+          <td class="small">{{ indicador.codigo }}</td>
+          <td><a href="{% url 'indicadores:detalle' indicador.slug %}">{{ indicador.nombre }}</a></td>
+          <td class="small text-secondary">{{ indicador.metrica|truncatechars:80 }}</td>
+          <td class="small">{{ indicador.get_unidad_display }}</td>
+          <td class="text-end small">{{ indicador.meta|default:'—' }}</td>
+          <td class="small">{{ indicador.fuente.codigo|default:'—' }}</td>
+          <td>{% if indicador.calculable %}<span class="chip exito">Calculado</span>{% else %}<span class="chip neutro">Pendiente de fuente</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+
+{% if ejecuciones %}
+<div class="tarjeta">
+  <div class="tarjeta-cabecera"><h2>Últimas ejecuciones de cálculo</h2></div>
+  <div class="tarjeta-cuerpo p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Corte</th><th>Estado</th><th class="text-end">Indicadores</th><th class="text-end">Valores</th><th class="text-end">Duración</th><th>Usuario</th><th>Fecha</th></tr></thead>
+      <tbody>
+        {% for ejecucion in ejecuciones %}
+        <tr>
+          <td>{{ ejecucion.fecha_corte|date:'d/m/Y' }}</td>
+          <td>{% if ejecucion.estado == 'OK' %}<span class="chip exito">OK</span>{% else %}<span class="chip peligro">{{ ejecucion.estado }}</span>{% endif %}</td>
+          <td class="text-end">{{ ejecucion.indicadores_procesados }}</td>
+          <td class="text-end">{{ ejecucion.valores_generados }}</td>
+          <td class="text-end">{{ ejecucion.duracion_segundos }} s</td>
+          <td class="small">{{ ejecucion.creado_por|default:'sistema' }}</td>
+          <td class="small">{{ ejecucion.creado_en|date:'d/m/Y H:i' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

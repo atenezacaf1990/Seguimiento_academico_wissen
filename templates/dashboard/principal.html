@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block subtitulo %}
+<div class="subtitulo">
+  {% if ultima_carga %}Última carga: {{ ultima_carga.tipo_carga.nombre }} · corte {{ ultima_carga.fecha_corte|date:'d/m/Y' }} ({{ ultima_carga.creado_en|date:'d/m/Y H:i' }})
+  {% else %}Sin cargas registradas{% endif %}
+</div>
+{% endblock %}
+
+{% block contenido %}
+{% include "includes/_filtros.html" %}
+
+<div class="row g-3 mb-3" id="contenedorResumen"></div>
+<div class="row g-3 mb-3" id="contenedorKpis"></div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera">
+        <h2><i class="bi bi-bar-chart-steps text-primary"></i> Retroalimentación por carrera (1.4.1)</h2>
+        <span class="chip neutro">Meta ≥ 90 %</span>
+      </div>
+      <div class="tarjeta-cuerpo"><div class="grafico grafico-alto"><canvas id="gRetroCarrera"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2><i class="bi bi-radar text-primary"></i> Perfil de la Dimensión 1</h2></div>
+      <div class="tarjeta-cuerpo"><div class="grafico grafico-alto"><canvas id="gRadar"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2><i class="bi bi-speedometer text-primary"></i> Cumplimiento global</h2></div>
+      <div class="tarjeta-cuerpo">
+        <div class="grafico grafico-bajo"><canvas id="gGauge"></canvas></div>
+        <p class="text-secondary small mb-0 mt-3" id="textoGauge"></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2><i class="bi bi-pie-chart text-primary"></i> Estudiantes inactivos por carrera</h2></div>
+      <div class="tarjeta-cuerpo"><div class="grafico grafico-bajo"><canvas id="gDonut"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2><i class="bi bi-bar-chart text-primary"></i> Distribución de inactividad</h2></div>
+      <div class="tarjeta-cuerpo"><div class="grafico grafico-bajo"><canvas id="gDistribucion"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera">
+        <h2><i class="bi bi-graph-up text-primary"></i> Evolución histórica</h2>
+        <select class="form-select form-select-sm w-auto" id="selectorSerie">
+          <option value="retroalimentacion-tareas">1.4.1 Retroalimentación</option>
+          <option value="tareas-calificadas">1.4.2 Entregas calificadas</option>
+          <option value="actividades-con-entregas">1.5.1 Actividades con entregas</option>
+          <option value="estudiantes-inactivos">1.2.3 Estudiantes sin conexión</option>
+          <option value="riesgo-academico">1.2.4 Riesgo académico</option>
+        </select>
+      </div>
+      <div class="tarjeta-cuerpo"><div class="grafico"><canvas id="gSerie"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera">
+        <h2><i class="bi bi-exclamation-triangle text-warning"></i> Docentes con más pendientes por calificar</h2>
+      </div>
+      <div class="tarjeta-cuerpo"><div class="grafico"><canvas id="gPendientes"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="tarjeta">
+      <div class="tarjeta-cabecera">
+        <h2><i class="bi bi-table text-primary"></i> Detalle por curso · retroalimentación y calificación</h2>
+        <span class="text-secondary small">Fuente: EVA</span>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <table class="table table-hover w-100" id="tablaRetro">
+          <thead><tr>
+            <th>Carrera</th><th>Nivel</th><th>Curso</th><th>Docente</th>
+            <th class="text-end">Activ.</th><th class="text-end">Entregas</th>
+            <th class="text-end">Calificadas</th><th class="text-end">Con retro.</th>
+            <th class="text-end">% Retro.</th><th class="text-end">% Calif.</th>
+            <th class="text-end">Promedio</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const G = window.WISSEN_GRAFICOS;
+
+async function pintarResumen() {
+  const datos = await WISSEN.obtener("/api/v1/resumen/");
+  const tarjetas = [
+    ["Carreras", datos.carreras, "bi-mortarboard"],
+    ["Cursos", datos.cursos, "bi-journal-bookmark"],
+    ["Docentes", datos.docentes, "bi-person-video3"],
+    ["Estudiantes", datos.estudiantes, "bi-people"],
+  ];
+  document.getElementById("contenedorResumen").innerHTML = tarjetas.map(function (t) {
+    return '<div class="col-xl-3 col-md-6"><div class="kpi">' +
+      '<div class="kpi-etiqueta"><i class="bi ' + t[2] + '"></i> ' + t[0] + '</div>' +
+      '<div class="kpi-valor">' + Number(t[1] || 0).toLocaleString("es-EC") + '</div>' +
+      '<div class="kpi-meta">Registrados desde el EVA</div></div></div>';
+  }).join("");
+}
+
+async function pintarRadarDimension() {
+  const datos = await WISSEN.obtener("/api/v1/kpis/");
+  const porcentuales = datos.kpis.filter(k => k.unidad === "PORCENTAJE");
+  G.pintarRadar("gRadar",
+    porcentuales.map(k => k.codigo),
+    porcentuales.map(k => k.valor),
+    porcentuales.map(k => k.meta || 0));
+
+  const retro = datos.kpis.find(k => k.slug === "retroalimentacion-tareas");
+  if (retro) {
+    G.pintarGauge("gGauge", retro.valor, retro.meta, "1.4.1 Retroalimentación");
+    document.getElementById("textoGauge").textContent =
+      "Meta institucional " + retro.meta + " % · " +
+      Math.round(retro.numerador || 0).toLocaleString("es-EC") + " tareas con comentario de " +
+      Math.round(retro.denominador || 0).toLocaleString("es-EC") + " calificadas.";
+  }
+  const inactivos = await WISSEN.obtener("/api/v1/ranking/estudiantes-inactivos/",
+    { nivel: "CARRERA", limite: 8 });
+  G.pintarDonut("gDonut", inactivos.etiquetas, inactivos.valores);
+}
+
+async function pintarTabla() {
+  const datos = await WISSEN.obtener("/api/v1/tablas/retroalimentacion/");
+  if (window.tablaRetro) { window.tablaRetro.destroy(); }
+  document.querySelector("#tablaRetro tbody").innerHTML = "";
+  window.tablaRetro = WISSEN.tabla("#tablaRetro", {
+    data: datos.data,
+    order: [[8, "asc"]],
+    columns: [
+      { data: "carrera" }, { data: "nivel" }, { data: "curso" }, { data: "docente" },
+      { data: "actividades", className: "text-end" },
+      { data: "entregas", className: "text-end" },
+      { data: "calificadas", className: "text-end" },
+      { data: "con_retroalimentacion", className: "text-end" },
+      { data: "porcentaje_retroalimentacion", className: "text-end",
+        render: function (v) {
+          if (v === null) return '<span class="chip neutro">s/d</span>';
+          const clase = v >= 90 ? "exito" : v >= 70 ? "advertencia" : "peligro";
+          return '<span class="chip ' + clase + '">' + v.toFixed(1) + " %</span>";
+        } },
+      { data: "porcentaje_calificadas", className: "text-end",
+        render: v => v === null ? "—" : v.toFixed(1) + " %" },
+      { data: "promedio", className: "text-end", render: v => v === null ? "—" : v.toFixed(2) },
+    ],
+  });
+}
+
+async function recargarGraficos() {
+  try {
+    await pintarResumen();
+    await G.pintarKpis("contenedorKpis");
+    await pintarRadarDimension();
+    await G.pintarRanking("gRetroCarrera", "retroalimentacion-tareas",
+      { nivel: "CARRERA", limite: 12, etiqueta: "% retroalimentación", meta: 90 });
+    await G.pintarRanking("gPendientes", "actividades-pendientes-calificar",
+      { nivel: "DOCENTE", limite: 10, etiqueta: "Actividades pendientes" });
+    await G.pintarDistribucion("gDistribucion");
+    await G.pintarSerie("gSerie", document.getElementById("selectorSerie").value,
+      "Resultado institucional");
+  } catch (error) { WISSEN.error(error.message); }
+}
+window.recargarGraficos = recargarGraficos;
+
+document.addEventListener("DOMContentLoaded", function () {
+  recargarGraficos();
+  pintarTabla();
+  document.getElementById("selectorSerie").addEventListener("change", function (evento) {
+    G.pintarSerie("gSerie", evento.target.value, "Resultado institucional");
+  });
+});
+</script>
+{% endblock %}

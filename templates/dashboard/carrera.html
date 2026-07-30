@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block contenido %}
+{% include "includes/_filtros.html" %}
+
+{% if carrera %}
+<div class="tarjeta mb-3">
+  <div class="tarjeta-cabecera">
+    <h2><i class="bi bi-mortarboard text-primary"></i> {{ carrera.nombre }}</h2>
+    <span class="chip neutro">{{ carrera.get_modalidad_display }} · código {{ carrera.codigo }}</span>
+  </div>
+</div>
+<div class="row g-3 mb-3" id="contenedorKpis"></div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2>Retroalimentación por curso</h2></div>
+      <div class="tarjeta-cuerpo"><div class="grafico grafico-alto"><canvas id="gCursos"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2>Evolución · retroalimentación</h2></div>
+      <div class="tarjeta-cuerpo"><div class="grafico grafico-alto"><canvas id="gSerie"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="tarjeta">
+      <div class="tarjeta-cabecera"><h2>Estudiantes sin conexión de la carrera</h2></div>
+      <div class="tarjeta-cuerpo">
+        <table class="table table-hover w-100" id="tablaInactivos">
+          <thead><tr><th>Estudiante</th><th>Correo</th><th>Nivel</th><th>Curso</th><th>Último acceso</th><th class="text-end">Días</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">Seleccione una carrera en el filtro superior.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const G = window.WISSEN_GRAFICOS;
+const CARRERA = "{{ carrera_seleccionada|default:'' }}";
+
+async function recargarGraficos() {
+  if (!CARRERA) return;
+  await G.pintarKpis("contenedorKpis");
+  await G.pintarRanking("gCursos", "retroalimentacion-tareas",
+    { nivel: "CURSO", limite: 15, etiqueta: "% retroalimentación", meta: 90 });
+  await G.pintarSerie("gSerie", "retroalimentacion-tareas", "Retroalimentación");
+}
+window.recargarGraficos = recargarGraficos;
+
+document.addEventListener("DOMContentLoaded", async function () {
+  if (!CARRERA) return;
+  recargarGraficos();
+  const datos = await WISSEN.obtener("/api/v1/tablas/inactividad/estudiantes/");
+  WISSEN.tabla("#tablaInactivos", {
+    data: datos.data, order: [[5, "desc"]],
+    columns: [{ data: "nombre" }, { data: "email" }, { data: "nivel" }, { data: "curso" },
+              { data: "ultimo_acceso" },
+              { data: "dias", className: "text-end",
+                render: function (v) {
+                  const clase = v > 30 ? "peligro" : v > 20 ? "advertencia" : "neutro";
+                  return '<span class="chip ' + clase + '">' + v + "</span>";
+                } }],
+  });
+});
+</script>
+{% endblock %}

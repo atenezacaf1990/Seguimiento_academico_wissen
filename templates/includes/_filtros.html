@@ -1,0 +1,34 @@
+{# Filtros globales: se propagan por querystring y los consume la API vía JS #}
+<form class="filtros mb-3" method="get" id="formFiltros">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label for="fecha_corte">Fecha de corte</label>
+      <select class="form-select form-select-sm" name="fecha_corte" id="fecha_corte">
+        {% for fecha in fechas_disponibles %}
+        <option value="{{ fecha|date:'Y-m-d' }}" {% if fecha|date:'Y-m-d' == fecha_corte|date:'Y-m-d' %}selected{% endif %}>{{ fecha|date:'d/m/Y' }}</option>
+        {% empty %}
+        <option value="">Sin datos cargados</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="carrera">Carrera</label>
+      <select class="form-select form-select-sm" name="carrera" id="carrera">
+        <option value="">Todas las carreras</option>
+        {% for carrera in carreras %}
+        <option value="{{ carrera.id }}" {% if filtro_carrera == carrera.id|stringformat:'s' %}selected{% endif %}>{{ carrera.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% block filtros_extra %}{% endblock %}
+    <div class="col-md-2">
+      <a href="{{ request.path }}" class="btn btn-sm btn-outline-secondary w-100">
+        <i class="bi bi-arrow-counterclockwise"></i> Limpiar
+      </a>
+    </div>
+    <div class="col-md-3 text-md-end">
+      <a class="btn btn-sm btn-outline-success" href="{% url 'reports:excel' %}?{{ request.GET.urlencode }}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'reports:pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+    </div>
+  </div>
+</form>

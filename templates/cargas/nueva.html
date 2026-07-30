@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="tarjeta">
+      <div class="tarjeta-cabecera"><h2><i class="bi bi-cloud-arrow-up text-primary"></i> Nueva carga de información</h2></div>
+      <div class="tarjeta-cuerpo">
+        <form method="post" enctype="multipart/form-data" data-confirmar="Se validará el archivo y se recalcularán los indicadores.">
+          {% csrf_token %}
+          {% for campo in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+            {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+            {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+          <button class="btn btn-primary" style="background:var(--wissen-primario);border:0">
+            <i class="bi bi-upload"></i> Validar y procesar
+          </button>
+          <a href="{% url 'cargas:historico' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="tarjeta">
+      <div class="tarjeta-cabecera"><h2><i class="bi bi-info-circle"></i> Formatos admitidos</h2></div>
+      <div class="tarjeta-cuerpo">
+        <p class="small text-secondary">El sistema acepta <strong>JSON, CSV y Excel</strong>. Cada tipo de carga valida las columnas obligatorias antes de guardar; los errores se listan por fila.</p>
+        <ul class="small">
+          <li><strong>Tareas calificadas con retroalimentación:</strong> email, carrera, shortname_curso, materia, tarea, total_entregas, total_calificadas, total_con_retroalimentacion.</li>
+          <li><strong>Docentes / Estudiantes sin conexión:</strong> email, carrera, curso, dias_sin_conectarse (opcional: nivel, ultima_fecha_ingreso_curso).</li>
+        </ul>
+        <div class="alert alert-warning small mb-0">
+          Con <em>reemplazar datos</em> activo, las cargas anteriores del mismo tipo y fecha de corte quedan marcadas como no vigentes, pero se conservan en el histórico.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

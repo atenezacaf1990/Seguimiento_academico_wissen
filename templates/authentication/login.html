@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido_publico %}
+<div class="pantalla-login">
+  <div class="login-lateral">
+    <span class="marca-logo mb-4">W</span>
+    <h2>Sistema de Seguimiento Académico</h2>
+    <p class="lead" style="color:#cfdcf2;font-size:1rem">
+      Instituto Superior Tecnicoempresarial WISSEN · Balanced Scorecard institucional
+    </p>
+    <ul>
+      <li><i class="bi bi-graph-up-arrow"></i><span>Dashboards ejecutivos de la Dimensión 1: Docencia e interacción.</span></li>
+      <li><i class="bi bi-database-check"></i><span>Datos del EVA (Moodle) cargados y validados, con histórico auditable.</span></li>
+      <li><i class="bi bi-shield-lock"></i><span>Acceso por rol: Rectorado, coordinación, dirección de carrera y docentes.</span></li>
+    </ul>
+  </div>
+  <div class="login-formulario">
+    <div class="login-caja">
+      <h3 class="mb-1">Bienvenido</h3>
+      <p class="text-secondary mb-4">Ingrese sus credenciales institucionales.</p>
+      {% if form.errors %}
+      <div class="alert alert-danger py-2">Usuario o contraseña incorrectos.</div>
+      {% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">{{ form.username }}</div>
+        <div class="mb-3">{{ form.password }}</div>
+        <button class="btn btn-primary btn-lg w-100" style="background:var(--wissen-primario);border:0">
+          <i class="bi bi-box-arrow-in-right"></i> Ingresar
+        </button>
+      </form>
+      <p class="text-secondary small mt-4 mb-0">
+        ¿Problemas de acceso? Contacte al Departamento de Calidad.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

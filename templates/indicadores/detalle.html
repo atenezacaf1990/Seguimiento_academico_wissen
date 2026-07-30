@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2>{{ indicador.codigo }} · Ficha</h2></div>
+      <div class="tarjeta-cuerpo">
+        <h3 class="h6">{{ indicador.nombre }}</h3>
+        <dl class="row small mt-3 mb-0">
+          <dt class="col-5">Dimensión</dt><dd class="col-7">{{ indicador.atributo.dimension }}</dd>
+          <dt class="col-5">Atributo</dt><dd class="col-7">{{ indicador.atributo.codigo }} {{ indicador.atributo.nombre }}</dd>
+          <dt class="col-5">Métrica</dt><dd class="col-7">{{ indicador.metrica }}</dd>
+          <dt class="col-5">Unidad</dt><dd class="col-7">{{ indicador.get_unidad_display }}</dd>
+          <dt class="col-5">Periodicidad</dt><dd class="col-7">{{ indicador.get_periodicidad_display }}</dd>
+          <dt class="col-5">Sentido</dt><dd class="col-7">{{ indicador.get_sentido_display }}</dd>
+          <dt class="col-5">Línea base</dt><dd class="col-7">{{ indicador.linea_base|default:'Por definir' }}</dd>
+          <dt class="col-5">Meta</dt><dd class="col-7">{{ indicador.meta|default:'—' }}</dd>
+          <dt class="col-5">Umbral de alerta</dt><dd class="col-7">{{ indicador.umbral_alerta|default:'—' }}</dd>
+          <dt class="col-5">Fuente</dt><dd class="col-7">{{ indicador.fuente|default:'—' }}</dd>
+          <dt class="col-5">Clave técnica</dt><dd class="col-7"><code>{{ indicador.slug }}</code></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera"><h2>Evolución institucional</h2></div>
+      <div class="tarjeta-cuerpo"><div class="grafico"><canvas id="gSerie"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="tarjeta">
+      <div class="tarjeta-cabecera"><h2>Valores calculados</h2></div>
+      <div class="tarjeta-cuerpo">
+        <table class="table table-hover w-100" id="tablaValores">
+          <thead><tr><th>Corte</th><th>Nivel</th><th>Entidad</th><th class="text-end">Valor</th><th class="text-end">Numerador</th><th class="text-end">Denominador</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for valor in valores %}
+            <tr>
+              <td>{{ valor.fecha_corte|date:'d/m/Y' }}</td>
+              <td class="small">{{ valor.get_nivel_agregacion_display }}</td>
+              <td class="small">{{ valor.estudiante|default:valor.docente|default:valor.curso|default:valor.carrera|default:"Institución" }}</td>
+              <td class="text-end">{{ valor.valor|default:'—' }}</td>
+              <td class="text-end small">{{ valor.numerador|default:'—' }}</td>
+              <td class="text-end small">{{ valor.denominador|default:'—' }}</td>
+              <td><span class="chip {{ valor.semaforo }}">{{ valor.semaforo }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  window.WISSEN_GRAFICOS.pintarSerie("gSerie", "{{ indicador.slug }}", "{{ indicador.nombre|escapejs }}");
+  WISSEN.tabla("#tablaValores", { order: [[0, "desc"]], pageLength: 25 });
+});
+</script>
+{% endblock %}

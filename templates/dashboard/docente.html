@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block contenido %}
+<form class="filtros mb-3" method="get" id="formFiltros">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label for="fecha_corte">Fecha de corte</label>
+      <select class="form-select form-select-sm" name="fecha_corte" id="fecha_corte">
+        {% for fecha in fechas_disponibles %}
+        <option value="{{ fecha|date:'Y-m-d' }}" {% if fecha|date:'Y-m-d' == fecha_corte|date:'Y-m-d' %}selected{% endif %}>{{ fecha|date:'d/m/Y' }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label for="docente">Docente</label>
+      <select class="form-select form-select-sm" name="docente" id="docente">
+        <option value="">Seleccione un docente…</option>
+        {% for d in docentes %}<option value="{{ d.id }}" {% if docente_seleccionado == d.id %}selected{% endif %}>{{ d.apellidos }} {{ d.nombres }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</form>
+
+{% if docente %}
+<div class="tarjeta mb-3">
+  <div class="tarjeta-cabecera">
+    <h2><i class="bi bi-person-video3 text-primary"></i> {{ docente.nombre_completo }}</h2>
+    <span class="chip neutro">{{ docente.email }}</span>
+  </div>
+</div>
+<div class="row g-3 mb-3" id="contenedorKpis"></div>
+<div class="tarjeta">
+  <div class="tarjeta-cabecera"><h2>Detalle de actividades por curso</h2></div>
+  <div class="tarjeta-cuerpo">
+    <table class="table table-hover w-100" id="tablaDetalle">
+      <thead><tr><th>Curso</th><th>Actividad</th><th class="text-end">Entregas</th><th class="text-end">Calificadas</th><th class="text-end">Con retro.</th><th class="text-end">Pendientes</th></tr></thead>
+      <tbody>
+        {% for registro in detalle %}
+        <tr>
+          <td>{{ registro.curso.materia }}</td>
+          <td>{{ registro.actividad.nombre }}</td>
+          <td class="text-end">{{ registro.total_entregas }}</td>
+          <td class="text-end">{{ registro.total_calificadas }}</td>
+          <td class="text-end">{{ registro.total_con_retroalimentacion }}</td>
+          <td class="text-end">{{ registro.total_entregas|add:"-"|add:registro.total_calificadas }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">Seleccione un docente para ver su tablero individual.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  {% if docente %}
+  window.WISSEN_GRAFICOS.pintarKpis("contenedorKpis");
+  WISSEN.tabla("#tablaDetalle", { order: [[0, "asc"]] });
+  {% endif %}
+});
+</script>
+{% endblock %}
