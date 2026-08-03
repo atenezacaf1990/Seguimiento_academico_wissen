@@ -140,11 +140,17 @@ REST_FRAMEWORK = {
 
 # Parámetros institucionales
 INSTITUCION = {
-    "nombre": "Instituto Superior Tecnicoempresarial WISSEN",
+    "nombre": "Instituto Superior Tecnológico Tecniempresarial WISSEN",
+    "nombre_corto": "Instituto Tecnológico WISSEN",
     "siglas": "WISSEN",
-    "color_primario": "#0B3C8C",
-    "color_secundario": "#00A3E0",
-    "color_acento": "#F5A623",
+    "ciudad": "Cuenca · Azuay · Ecuador",
+    # Identidad: negro dominante + tomate de acento (logo-wissen-oficial.png)
+    "color_primario": "#101010",    # negro institucional
+    "color_acento": "#E0553C",      # tomate
+    "color_secundario": "#F0A020",  # naranja
+    "logo_oficial": "img/logo-wissen-oficial.png",
+    "logo_blanco": "img/logo-wissen-blanco.png",
+    "isotipo": "img/isotipo-wissen.png",
 }
 
 # Umbrales de negocio (configurables sin tocar código de cálculo)

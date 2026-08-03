@@ -15,7 +15,7 @@
             {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
           </div>
           {% endfor %}
-          <button class="btn btn-primary" style="background:var(--wissen-primario);border:0">
+          <button class="btn btn-primario-wissen">
             <i class="bi bi-upload"></i> Validar y procesar
           </button>
           <a href="{% url 'cargas:historico' %}" class="btn btn-outline-secondary">Cancelar</a>

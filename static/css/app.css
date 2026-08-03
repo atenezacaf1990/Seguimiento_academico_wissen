@@ -1,34 +1,46 @@
 /* ==========================================================================
    WISSEN · Sistema de Seguimiento Académico
    Estilo dashboard ejecutivo (referencias: Power BI, Tabler, Metronic)
+
+   Identidad: NEGRO dominante + TOMATE como color de acento, tomados del
+   logotipo oficial (static/img/logo-wissen-oficial.png):
+   negro #101010 · tomate #E0553C · naranja #F0A020 · ámbar #F8C820
+   · rojo profundo #A81818 · terracota #B86858.
+   Los colores de estado (semáforo) se mantienen distintos del tomate para que
+   "crítico" no se confunda con el acento de la identidad.
    ========================================================================== */
 :root {
-  --wissen-primario: #0B3C8C;
-  --wissen-primario-claro: #1a5fd0;
-  --wissen-secundario: #00A3E0;
-  --wissen-acento: #F5A623;
-  --wissen-exito: #17A673;
-  --wissen-peligro: #E0455A;
-  --wissen-advertencia: #F0A932;
+  --wissen-negro: #101010;
+  --wissen-carbon: #1F1D1C;
+  --wissen-primario: #E0553C;          /* tomate: acento institucional */
+  --wissen-primario-claro: #F06E52;
+  --wissen-secundario: #F0A020;
+  --wissen-acento: #F8C820;
+  --wissen-rojo: #A81818;
+  --wissen-terracota: #B86858;
+  --wissen-exito: #12805A;
+  --wissen-peligro: #C81E1E;
+  --wissen-advertencia: #C98407;
   --lateral-ancho: 258px;
   --radio: 14px;
-  --sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px -12px rgba(16, 24, 40, .18);
+  --sombra: 0 1px 2px rgba(16, 16, 16, .06), 0 8px 24px -12px rgba(16, 16, 16, .22);
 }
 
 [data-bs-theme="light"] {
-  --fondo-app: #F2F5FA;
+  --fondo-app: #F4F3F2;
   --fondo-tarjeta: #FFFFFF;
-  --fondo-lateral: linear-gradient(185deg, #0B3C8C 0%, #072a63 100%);
-  --borde: #E4E9F2;
-  --texto-suave: #6B7688;
+  --fondo-lateral: linear-gradient(185deg, #1F1D1C 0%, #0B0B0B 100%);
+  --borde: #E5E3E1;
+  --texto-suave: #6E6A67;
 }
 [data-bs-theme="dark"] {
-  --fondo-app: #0e1420;
-  --fondo-tarjeta: #182236;
-  --fondo-lateral: linear-gradient(185deg, #101a2c 0%, #0a1120 100%);
-  --borde: #26324a;
-  --texto-suave: #93a1b8;
-  --wissen-primario: #2f6fe0;
+  --fondo-app: #0E0E0E;
+  --fondo-tarjeta: #1A1918;
+  --fondo-lateral: linear-gradient(185deg, #171615 0%, #000000 100%);
+  --borde: #2C2A28;
+  --texto-suave: #A09B97;
+  --wissen-primario: #F06E52;
+  --wissen-primario-claro: #F58A72;
 }
 
 body { background: var(--fondo-app); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
@@ -37,32 +49,31 @@ body { background: var(--fondo-app); font-family: "Segoe UI", system-ui, -apple-
 .app-shell { display: flex; min-height: 100vh; }
 .barra-lateral {
   width: var(--lateral-ancho); flex: 0 0 var(--lateral-ancho);
-  background: var(--fondo-lateral); color: #dce6f7;
+  background: var(--fondo-lateral); color: #E9E6E3;
   display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
   transition: margin-left .25s ease;
 }
 .barra-lateral.oculta { margin-left: calc(-1 * var(--lateral-ancho)); }
 .contenido { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 
-.marca { display: flex; align-items: center; gap: .7rem; padding: 1.15rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,.09); }
-.marca-logo {
-  width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--wissen-secundario), var(--wissen-acento));
-  color: #06203f; font-weight: 800; font-size: 1.25rem;
-}
-.marca-texto strong { display: block; letter-spacing: .16em; font-size: .98rem; color: #fff; }
-.marca-texto small { color: #9fb6dc; font-size: .72rem; }
+/* El logotipo institucional es blanco: se usa siempre sobre superficies oscuras. */
+.marca { display: flex; align-items: center; justify-content: center;
+  padding: 1.25rem 1.25rem 1.1rem; border-bottom: 1px solid rgba(255,255,255,.12); }
+.marca img { width: 132px; height: auto; display: block; }
+.marca-texto { text-align: center; margin-top: .45rem; }
+.marca-texto small { display: block; color: #A8A29E; font-size: .68rem;
+  letter-spacing: .1em; text-transform: uppercase; }
 
 .nav-lateral { padding: .75rem .6rem; overflow-y: auto; flex: 1; }
-.nav-seccion { display: block; padding: .9rem .7rem .35rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: #7f96c2; }
+.nav-seccion { display: block; padding: .9rem .7rem .35rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: #8C8681; }
 .nav-lateral a {
   display: flex; align-items: center; gap: .65rem; padding: .58rem .75rem; margin-bottom: 2px;
-  border-radius: 10px; color: #cfdcf2; text-decoration: none; font-size: .9rem;
+  border-radius: 10px; color: #DCD8D4; text-decoration: none; font-size: .9rem;
 }
 .nav-lateral a i { font-size: 1.05rem; opacity: .9; }
 .nav-lateral a:hover { background: rgba(255,255,255,.08); color: #fff; }
-.nav-lateral a.activo { background: rgba(255,255,255,.16); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--wissen-acento); }
-.pie-lateral { padding: .85rem 1.25rem; border-top: 1px solid rgba(255,255,255,.09); color: #9fb6dc; font-size: .75rem; }
+.nav-lateral a.activo { background: rgba(224,85,60,.18); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--wissen-primario); }
+.pie-lateral { padding: .85rem 1.25rem; border-top: 1px solid rgba(255,255,255,.12); color: #8C8681; font-size: .75rem; }
 
 .barra-superior {
   display: flex; align-items: center; gap: 1rem; padding: .85rem 1.4rem;
@@ -101,17 +112,17 @@ body { background: var(--fondo-app); font-family: "Segoe UI", system-ui, -apple-
 .kpi-meta { font-size: .74rem; color: var(--texto-suave); }
 .kpi-codigo { position: absolute; top: .75rem; right: .9rem; font-size: .68rem; color: var(--texto-suave); }
 .kpi-progreso { height: 5px; border-radius: 3px; background: var(--borde); margin-top: .6rem; overflow: hidden; }
-.kpi-progreso span { display: block; height: 100%; border-radius: 3px; background: var(--wissen-primario); }
+.kpi-progreso span { display: block; height: 100%; border-radius: 3px; background: var(--wissen-negro); }
 
 .grafico { position: relative; width: 100%; height: 300px; }
 .grafico-alto { height: 380px; }
 .grafico-bajo { height: 220px; }
 
 .chip { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; }
-.chip.exito { background: rgba(23,166,115,.14); color: var(--wissen-exito); }
-.chip.advertencia { background: rgba(240,169,50,.16); color: #b97a09; }
-.chip.peligro { background: rgba(224,69,90,.14); color: var(--wissen-peligro); }
-.chip.neutro { background: rgba(107,118,136,.14); color: var(--texto-suave); }
+.chip.exito { background: rgba(18,128,90,.13); color: var(--wissen-exito); }
+.chip.advertencia { background: rgba(201,132,7,.16); color: #966205; }
+.chip.peligro { background: rgba(200,30,30,.12); color: var(--wissen-peligro); }
+.chip.neutro { background: rgba(110,106,103,.13); color: var(--texto-suave); }
 
 .filtros { background: var(--fondo-tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: .85rem 1rem; box-shadow: var(--sombra); }
 .filtros label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); margin-bottom: .2rem; }
@@ -124,8 +135,10 @@ table.dataTable thead th { font-size: .78rem; text-transform: uppercase; letter-
 .pantalla-login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
 .login-lateral { background: var(--fondo-lateral); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 3rem; }
 .login-lateral h2 { font-weight: 700; }
+.login-logo { width: 190px; height: auto; margin-bottom: 1.75rem; }
 .login-lateral ul { list-style: none; padding: 0; margin-top: 2rem; }
-.login-lateral li { display: flex; gap: .6rem; align-items: flex-start; margin-bottom: .85rem; color: #cfdcf2; }
+.login-lateral li { display: flex; gap: .6rem; align-items: flex-start; margin-bottom: .85rem; color: #C9C4C0; }
+.login-lateral li i { color: var(--wissen-primario); font-size: 1.1rem; }
 .login-formulario { display: grid; place-items: center; padding: 2rem; background: var(--fondo-app); }
 .login-caja { width: min(400px, 100%); }
 
@@ -139,3 +152,20 @@ table.dataTable thead th { font-size: .78rem; text-transform: uppercase; letter-
   .barra-lateral, .barra-superior, .pie-pagina, .filtros, .dt-buttons { display: none !important; }
   .area-trabajo { padding: 0; }
 }
+
+
+/* ----- Marca en superficies claras ----- */
+.isotipo { height: 30px; width: auto; }
+.logo-oficial { height: 34px; width: auto; }
+[data-bs-theme="dark"] .logo-oficial { filter: invert(1) hue-rotate(180deg); }
+
+/* Negro dominante para la acción principal; el tomate acentúa y confirma. */
+.btn-primario-wissen { background: var(--wissen-negro); border: 0; color: #fff; }
+.btn-primario-wissen:hover { background: var(--wissen-primario); color: #fff; }
+[data-bs-theme="dark"] .btn-primario-wissen { background: var(--wissen-primario); }
+[data-bs-theme="dark"] .btn-primario-wissen:hover { background: var(--wissen-primario-claro); }
+.avatar { background: var(--wissen-negro); }
+[data-bs-theme="dark"] .avatar { background: var(--wissen-primario); }
+a { color: var(--wissen-primario); }
+a:hover { color: var(--wissen-primario-claro); }
+.text-primary { color: var(--wissen-primario) !important; }

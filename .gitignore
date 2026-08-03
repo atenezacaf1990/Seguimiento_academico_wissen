@@ -12,6 +12,7 @@ venv/
 
 # Django
 *.sqlite3
+*.sqlite3-journal
 staticfiles/
 media/*
 !media/.gitkeep
@@ -25,3 +26,12 @@ media/*
 # Logs de producción
 logs/*
 !logs/.gitkeep
+
+# Datos personales de estudiantes y docentes: no se versionan.
+# Los archivos permanecen en su disco para `importar_eva`.
+data/muestras/*.json
+data/muestras/*.xlsx
+!data/muestras/BSC_Wissen.csv
+
+# Archivo temporal de diagnóstico (puede borrarse)
+prueba_borrado.txt

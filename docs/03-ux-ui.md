@@ -16,7 +16,8 @@
 
 ```
 ┌────────────┬──────────────────────────────────────────────────────────────────┐
-│  W WISSEN  │ ☰  Dashboard ejecutivo · Dimensión 1        🌙  [AT] Andrés ▾    │
+│  ◤◥ WISSEN │ ☰  Dashboard ejecutivo · Dimensión 1        🌙  [AT] Andrés ▾    │
+│  (logotipo)│                                                                  │
 │            ├──────────────────────────────────────────────────────────────────┤
 │ DASHBOARDS │ Corte [29/07/2026 ▾]  Carrera [Todas ▾]   Limpiar  [xls] [pdf]   │
 │ ▸Ejecutivo │ ┌─────────┐┌─────────┐┌─────────┐┌─────────┐                     │
@@ -63,15 +64,42 @@
 
 ## 3.4 Sistema visual
 
+La identidad es **negro dominante con tomate de acento**, muestreada con Pillow del
+logotipo oficial (`static/img/logo-wissen-oficial.png`).
+
+| Rol | Color | Uso |
+|---|---|---|
+| Negro institucional | `#101010` | Botones primarios, barras de progreso, encabezado del PDF |
+| Carbón | `#1F1D1C` | Degradado de la barra lateral, tooltips, series neutras |
+| **Tomate (acento)** | `#E0553C` | Ítem activo del menú, enlaces, primera serie de gráficos, hover de acción |
+| Naranja | `#F0A020` | Segunda serie cálida |
+| Ámbar | `#F8C820` | Tercera serie cálida |
+| Rojo profundo | `#A81818` | Cuarta serie |
+| Terracota | `#B86858` | Quinta serie |
+
+El peso visual lo lleva el negro; el tomate aparece en pocos elementos para que
+funcione como señal y no como fondo. En modo oscuro la acción principal se invierte
+(fondo tomate) porque el negro dejaría de contrastar.
+
+**Semáforo, deliberadamente distinto del acento.** Como el tomate es cálido y cercano
+al rojo, los estados usan tonos que no se confunden con él:
+
+| Estado | Color | Contraste con la identidad |
+|---|---|---|
+| Éxito | `#12805A` | Verde profundo, ajeno a la paleta cálida |
+| Advertencia | `#C98407` | Ámbar apagado, más oscuro que el `#F8C820` de marca |
+| Peligro | `#C81E1E` | Rojo puro y profundo frente al tomate anaranjado `#E0553C` |
+
+Además, el estado nunca se comunica solo con color: la tarjeta muestra valor, meta y
+etiqueta textual.
+
 | Elemento | Valor |
 |---|---|
-| Azul institucional | `#0B3C8C` (primario), `#00A3E0` (secundario) |
-| Acento | `#F5A623` |
-| Semáforo | `#17A673` éxito · `#F0A932` advertencia · `#E0455A` peligro |
+| Logotipo | Versión blanca sobre superficies negras (barra lateral, panel de login); versión oficial de texto negro sobre superficies claras; isotipo a color para el favicon |
 | Tipografía | Segoe UI / system-ui |
 | Radio de tarjeta | 14 px · sombra suave de dos capas |
 | Iconografía | Bootstrap Icons |
-| Temas | Claro y oscuro por variables CSS (`data-bs-theme`), preferencia guardada en `localStorage` y reflejada en los gráficos |
+| Temas | Claro (fondo `#F4F3F2`, tarjetas blancas) y oscuro (fondo `#0E0E0E`, tarjetas `#1A1918`); preferencia guardada en `localStorage` y reflejada en los gráficos |
 
 ## 3.5 Componentes
 

@@ -1,12 +1,14 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Iniciar sesión{% endblock %}
 {% block contenido_publico %}
 <div class="pantalla-login">
   <div class="login-lateral">
-    <span class="marca-logo mb-4">W</span>
+    <img class="login-logo" src="{% static 'img/logo-wissen-blanco.png' %}"
+         alt="{{ INSTITUCION.nombre }}">
     <h2>Sistema de Seguimiento Académico</h2>
-    <p class="lead" style="color:#cfdcf2;font-size:1rem">
-      Instituto Superior Tecnicoempresarial WISSEN · Balanced Scorecard institucional
+    <p class="lead" style="color:#F3DCD8;font-size:1rem">
+      {{ INSTITUCION.nombre }} · Balanced Scorecard institucional
     </p>
     <ul>
       <li><i class="bi bi-graph-up-arrow"></i><span>Dashboards ejecutivos de la Dimensión 1: Docencia e interacción.</span></li>
@@ -16,6 +18,8 @@
   </div>
   <div class="login-formulario">
     <div class="login-caja">
+      <img class="logo-oficial d-lg-none mb-3" src="{% static 'img/logo-wissen-oficial.png' %}"
+           alt="{{ INSTITUCION.nombre }}">
       <h3 class="mb-1">Bienvenido</h3>
       <p class="text-secondary mb-4">Ingrese sus credenciales institucionales.</p>
       {% if form.errors %}
@@ -25,7 +29,7 @@
         {% csrf_token %}
         <div class="mb-3">{{ form.username }}</div>
         <div class="mb-3">{{ form.password }}</div>
-        <button class="btn btn-primary btn-lg w-100" style="background:var(--wissen-primario);border:0">
+        <button class="btn btn-lg w-100 btn-primario-wissen">
           <i class="bi bi-box-arrow-in-right"></i> Ingresar
         </button>
       </form>

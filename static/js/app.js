@@ -35,10 +35,11 @@
       return Number(valor).toFixed(2);
     },
     colorSemaforo(estado) {
-      return { exito: "#17A673", advertencia: "#F0A932", peligro: "#E0455A" }[estado] || "#6B7688";
+      return { exito: "#12805A", advertencia: "#C98407", peligro: "#C81E1E" }[estado] || "#6E6A67";
     },
-    paleta: ["#0B3C8C", "#00A3E0", "#F5A623", "#17A673", "#E0455A", "#7D5BA6",
-             "#2CB1BC", "#F26D6D", "#8C9EFF", "#B58900"],
+    // Identidad negro + tomate: neutros oscuros como base y cálidos como acento
+    paleta: ["#E0553C", "#1F1D1C", "#F0A020", "#6E6A67", "#F8C820",
+             "#A81818", "#B86858", "#A8A29E", "#C97C5D", "#3F3D3B"],
     parametrosFiltro() {
       const parametros = new URLSearchParams(window.location.search);
       const salida = new URLSearchParams();
@@ -66,7 +67,7 @@
       return Swal.fire({
         title: titulo, text: texto, icon: "question", showCancelButton: true,
         confirmButtonText: "Sí, continuar", cancelButtonText: "Cancelar",
-        confirmButtonColor: "#0B3C8C",
+        confirmButtonColor: "#101010",
       });
     },
     tabla(selector, opciones) {

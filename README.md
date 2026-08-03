@@ -1,7 +1,8 @@
 # Sistema de Seguimiento Académico · WISSEN
 
-Plataforma web de dashboards ejecutivos para el Instituto Superior Tecnicoempresarial
-WISSEN, construida sobre el Balanced Scorecard institucional (`BSC_Wissen.csv`).
+Plataforma web de dashboards ejecutivos para el **Instituto Superior Tecnológico
+Tecniempresarial WISSEN** (Cuenca, Azuay), construida sobre el Balanced Scorecard
+institucional (`BSC_Wissen.csv`) y con la identidad visual del instituto.
 
 **Fase 1 (esta entrega):** Dimensión 1 · *Docencia e interacción*, alimentada con datos
 del **EVA (Moodle)** cargados manualmente en JSON / CSV / Excel. La arquitectura queda
@@ -67,6 +68,17 @@ python manage.py migrate && python manage.py seed_bsc && python manage.py crear_
 python manage.py importar_eva && python manage.py runserver
 ```
 
+## Publicación en GitHub
+
+```bash
+bash scripts/publicar-github.sh
+```
+
+El script reconstruye el índice respetando `.gitignore`, verifica que no se publique
+ningún archivo sensible, consolida el trabajo en un commit y sube la rama `main`.
+Quedan fuera del repositorio: `.env`, la base de datos local, los estáticos generados
+y los reportes del EVA con datos personales de estudiantes y docentes.
+
 ## Documentación
 
 | Documento | Contenido |
@@ -77,6 +89,7 @@ python manage.py importar_eva && python manage.py runserver
 | [docs/04-manual-instalacion.md](docs/04-manual-instalacion.md) | Instalación paso a paso y solución de problemas |
 | [docs/05-manual-tecnico.md](docs/05-manual-tecnico.md) | API, motor de cálculo y cómo añadir indicadores |
 | [docs/06-manual-usuario.md](docs/06-manual-usuario.md) | Guía por rol y lectura de los dashboards |
+| [docs/Informe-ejecutivo-despliegue-WISSEN.docx](docs/Informe-ejecutivo-despliegue-WISSEN.docx) | Informe ejecutivo de despliegue para el comité técnico |
 
 ## Estructura
 

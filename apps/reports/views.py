@@ -93,7 +93,8 @@ class ExportarPDFView(LoginRequiredMixin, View):
                                       topMargin=1.2 * cm, bottomMargin=1 * cm)
         estilos = getSampleStyleSheet()
         elementos = [
-            Paragraph("Instituto Superior Tecnicoempresarial WISSEN", estilos["Title"]),
+            Paragraph("Instituto Superior Tecnológico Tecniempresarial WISSEN",
+                      estilos["Title"]),
             Paragraph(f"Reporte de indicadores · Corte {fecha_corte}", estilos["Heading2"]),
             Spacer(1, 0.4 * cm),
         ]
@@ -101,11 +102,11 @@ class ExportarPDFView(LoginRequiredMixin, View):
                                      for fila in filas[:400]]
         tabla = Table(datos, repeatRows=1)
         tabla.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0B3C8C")),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#101010")),
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
             ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#B0B7C3")),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F1F4F9")]),
+            ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CFCBC7")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F3F2")]),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ]))
         elementos.append(tabla)

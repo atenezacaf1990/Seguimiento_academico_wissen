@@ -18,7 +18,7 @@
       maintainAspectRatio: false,
       plugins: {
         legend: { labels: { color: textoTenue(), boxWidth: 12, font: { size: 11 } } },
-        tooltip: { backgroundColor: "#0B3C8C", padding: 10, cornerRadius: 8 },
+        tooltip: { backgroundColor: "#1F1D1C", padding: 10, cornerRadius: 8 },
       },
       scales: {
         x: { ticks: { color: textoTenue(), font: { size: 10 } }, grid: { color: colorRejilla() } },
@@ -98,8 +98,8 @@
           data: datos.valores,
           backgroundColor: datos.valores.map(function (valor) {
             if (!opciones.meta) return WISSEN.paleta[0];
-            return valor >= opciones.meta ? "#17A673"
-              : valor >= opciones.meta * 0.8 ? "#F0A932" : "#E0455A";
+            return valor >= opciones.meta ? "#12805A"
+              : valor >= opciones.meta * 0.8 ? "#C98407" : "#C81E1E";
           }),
           borderRadius: 6, maxBarThickness: 26,
         }],
@@ -117,8 +117,8 @@
         labels: datos.etiquetas,
         datasets: [{
           label: etiqueta || slug, data: datos.valores, tension: .35, fill: true,
-          borderColor: "#0B3C8C", pointBackgroundColor: "#0B3C8C",
-          backgroundColor: "rgba(11,60,140,.12)", borderWidth: 2,
+          borderColor: "#E0553C", pointBackgroundColor: "#E0553C",
+          backgroundColor: "rgba(224,85,60,.14)", borderWidth: 2,
         }],
       },
       options: opcionesBase(),
@@ -149,10 +149,10 @@
       data: {
         labels: etiquetas,
         datasets: [
-          { label: "Resultado", data: valores, borderColor: "#0B3C8C",
-            backgroundColor: "rgba(11,60,140,.22)", pointBackgroundColor: "#0B3C8C" },
-          { label: "Meta", data: metas, borderColor: "#F5A623", borderDash: [5, 4],
-            backgroundColor: "rgba(245,166,35,.10)", pointBackgroundColor: "#F5A623" },
+          { label: "Resultado", data: valores, borderColor: "#E0553C",
+            backgroundColor: "rgba(224,85,60,.22)", pointBackgroundColor: "#E0553C" },
+          { label: "Meta", data: metas, borderColor: "#1F1D1C", borderDash: [5, 4],
+            backgroundColor: "rgba(31,29,28,.08)", pointBackgroundColor: "#1F1D1C" },
         ],
       },
       options: {
@@ -173,8 +173,8 @@
   /* --- Gauge simulado (semicírculo) --- */
   function pintarGauge(id, valor, meta, etiqueta) {
     const seguro = Math.max(0, Math.min(100, valor || 0));
-    const color = meta ? (seguro >= meta ? "#17A673" : seguro >= meta * 0.8 ? "#F0A932"
-      : "#E0455A") : "#0B3C8C";
+    const color = meta ? (seguro >= meta ? "#12805A" : seguro >= meta * 0.8 ? "#C98407"
+      : "#C81E1E") : "#E0553C";
     crear(id, {
       type: "doughnut",
       data: {
@@ -214,9 +214,9 @@
       data: {
         labels: datos.etiquetas,
         datasets: [
-          { label: "Estudiantes", data: datos.estudiantes, backgroundColor: "#0B3C8C",
+          { label: "Estudiantes", data: datos.estudiantes, backgroundColor: "#1F1D1C",
             borderRadius: 5, maxBarThickness: 34 },
-          { label: "Docentes", data: datos.docentes, backgroundColor: "#F5A623",
+          { label: "Docentes", data: datos.docentes, backgroundColor: "#E0553C",
             borderRadius: 5, maxBarThickness: 34 },
         ],
       },
