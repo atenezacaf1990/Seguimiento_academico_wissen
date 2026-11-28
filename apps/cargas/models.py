@@ -163,6 +163,27 @@ class RegistroInactividadDocente(RegistroBase):
         indexes = [models.Index(fields=["fecha_corte", "dias_sin_conexion"])]
 
 
+class RegistroUsoPlataforma(RegistroBase):
+    """Fuente: 'Reporte de uso de la plataforma' (EVA).
+
+    Cuenta, por curso y tipo de recurso/actividad (tarea, foro, h5p, etc.), cuántos
+    elementos de ese tipo configuró el docente. No identifica al docente por correo
+    (el reporte solo trae el nombre), por lo que `docentes` queda como texto libre.
+    """
+
+    curso = models.ForeignKey("cursos.Curso", on_delete=models.CASCADE,
+                              related_name="registros_uso_plataforma")
+    tipo_recurso = models.CharField(max_length=80)
+    cantidad = models.PositiveIntegerField(default=0)
+    docentes = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        verbose_name = "Registro de uso de la plataforma"
+        verbose_name_plural = "Registros de uso de la plataforma"
+        indexes = [models.Index(fields=["fecha_corte", "curso"]),
+                   models.Index(fields=["fecha_corte", "tipo_recurso"])]
+
+
 class RegistroInactividadEstudiante(RegistroBase):
     """Fuente: 'Estudiantes sin conexión más de 15 días' (EVA)."""
 

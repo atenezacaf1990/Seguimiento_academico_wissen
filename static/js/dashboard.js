@@ -224,9 +224,24 @@
     });
   }
 
+  /* --- Barras verticales simples (una serie) --- */
+  async function pintarBarrasSimple(id, url, etiqueta) {
+    const datos = await WISSEN.obtener(url);
+    crear(id, {
+      type: "bar",
+      data: {
+        labels: datos.etiquetas,
+        datasets: [{ label: etiqueta || "Total", data: datos.valores,
+                     backgroundColor: WISSEN.paleta, borderRadius: 6, maxBarThickness: 40 }],
+      },
+      options: opcionesBase({ plugins: { legend: { display: false } } }),
+    });
+    return datos;
+  }
+
   window.WISSEN_GRAFICOS = {
     pintarKpis, pintarRanking, pintarSerie, pintarDonut, pintarRadar, pintarGauge,
-    pintarDistribucion, crear, opcionesBase, graficos,
+    pintarDistribucion, pintarBarrasSimple, crear, opcionesBase, graficos,
   };
 
   window.addEventListener("wissen:tema", function () {

@@ -61,6 +61,11 @@ class PeriodoAcademico(models.Model):
     def __str__(self):
         return self.nombre
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.activo:
+            PeriodoAcademico.objects.exclude(pk=self.pk).update(activo=False)
+
     @classmethod
     def vigente(cls):
         return cls.objects.filter(activo=True).first() or cls.objects.first()

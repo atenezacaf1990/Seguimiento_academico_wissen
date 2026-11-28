@@ -8,4 +8,6 @@ urlpatterns = [
     path("", views.ReportesIndexView.as_view(), name="index"),
     path("excel/", views.ExportarExcelView.as_view(), name="excel"),
     path("pdf/", views.ExportarPDFView.as_view(), name="pdf"),
+    path("riesgo-desercion/excel/", views.ExportarRiesgoExcelView.as_view(),
+         name="riesgo_excel"),
 ]

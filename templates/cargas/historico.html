@@ -10,7 +10,7 @@
   <div class="tarjeta-cuerpo">
     <table class="table table-hover w-100" id="tablaCargas">
       <thead><tr>
-        <th>#</th><th>Tipo</th><th>Archivo</th><th>Corte</th><th>Estado</th>
+        <th>#</th><th>Tipo</th><th>Archivo</th><th>Período</th><th>Corte</th><th>Estado</th>
         <th class="text-end">Registros</th><th class="text-end">OK</th><th class="text-end">Error</th>
         <th>Vigente</th><th>Usuario</th><th>Fecha</th><th></th>
       </tr></thead>
@@ -20,6 +20,7 @@
           <td>{{ carga.id }}</td>
           <td>{{ carga.tipo_carga.nombre }}</td>
           <td class="small">{{ carga.nombre_original|truncatechars:38 }}</td>
+          <td class="small">{{ carga.periodo|default:'—' }}</td>
           <td>{{ carga.fecha_corte|date:'d/m/Y' }}</td>
           <td>
             {% if carga.estado == 'PROCESADO' %}<span class="chip exito">{{ carga.get_estado_display }}</span>

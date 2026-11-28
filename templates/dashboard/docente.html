@@ -3,6 +3,16 @@
 <form class="filtros mb-3" method="get" id="formFiltros">
   <div class="row g-2 align-items-end">
     <div class="col-md-3">
+      <label for="periodo">Período</label>
+      <select class="form-select form-select-sm" name="periodo" id="periodo">
+        {% for periodo in periodos %}
+        <option value="{{ periodo.id }}" {% if filtro_periodo == periodo.id|stringformat:'s' %}selected{% endif %}>{{ periodo.nombre }}{% if periodo.activo %} (vigente){% endif %}</option>
+        {% empty %}
+        <option value="">Sin períodos</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
       <label for="fecha_corte">Fecha de corte</label>
       <select class="form-select form-select-sm" name="fecha_corte" id="fecha_corte">
         {% for fecha in fechas_disponibles %}

@@ -85,16 +85,22 @@ def recalcular_indicadores(fecha_corte=None, periodo=None, usuario=None, carga=N
 # ---------------------------------------------------------------------------
 # Consultas para dashboards
 # ---------------------------------------------------------------------------
-def ultima_fecha_corte():
-    return ValorIndicador.objects.aggregate(f=Max("fecha_corte"))["f"]
+def ultima_fecha_corte(periodo=None):
+    consulta = ValorIndicador.objects.all()
+    if periodo:
+        consulta = consulta.filter(periodo_id=periodo)
+    return consulta.aggregate(f=Max("fecha_corte"))["f"]
 
 
-def valores_institucionales(fecha_corte=None, carrera=None, curso=None, docente=None):
+def valores_institucionales(fecha_corte=None, periodo=None, carrera=None, curso=None,
+                            docente=None):
     """Devuelve un dict slug -> ValorIndicador según el filtro más específico."""
-    fecha_corte = fecha_corte or ultima_fecha_corte()
+    fecha_corte = fecha_corte or ultima_fecha_corte(periodo=periodo)
     if fecha_corte is None:
         return {}
     consulta = ValorIndicador.objects.filter(fecha_corte=fecha_corte).select_related("indicador")
+    if periodo:
+        consulta = consulta.filter(periodo_id=periodo)
     if docente:
         consulta = consulta.filter(nivel_agregacion=NivelAgregacion.DOCENTE, docente=docente)
     elif curso:
@@ -106,12 +112,15 @@ def valores_institucionales(fecha_corte=None, carrera=None, curso=None, docente=
     return {valor.indicador.slug: valor for valor in consulta}
 
 
-def serie_historica(slug, nivel=NivelAgregacion.INSTITUCION, carrera=None, limite=12):
+def serie_historica(slug, nivel=NivelAgregacion.INSTITUCION, carrera=None, periodo=None,
+                    limite=12):
     consulta = (ValorIndicador.objects
                 .filter(indicador__slug=slug, nivel_agregacion=nivel)
                 .order_by("fecha_corte"))
     if carrera:
         consulta = consulta.filter(carrera=carrera)
+    if periodo:
+        consulta = consulta.filter(periodo_id=periodo)
     registros = list(consulta.values("fecha_corte", "valor"))[-limite:]
     return {
         "etiquetas": [r["fecha_corte"].strftime("%d/%m/%Y") for r in registros],
@@ -119,13 +128,15 @@ def serie_historica(slug, nivel=NivelAgregacion.INSTITUCION, carrera=None, limit
     }
 
 
-def ranking(slug, nivel=NivelAgregacion.CARRERA, fecha_corte=None, limite=10,
+def ranking(slug, nivel=NivelAgregacion.CARRERA, fecha_corte=None, periodo=None, limite=10,
             ascendente=False, carreras_ids=None):
-    fecha_corte = fecha_corte or ultima_fecha_corte()
+    fecha_corte = fecha_corte or ultima_fecha_corte(periodo=periodo)
     consulta = (ValorIndicador.objects
                 .filter(indicador__slug=slug, nivel_agregacion=nivel,
                         fecha_corte=fecha_corte, valor__isnull=False)
                 .select_related("carrera", "curso", "docente"))
+    if periodo:
+        consulta = consulta.filter(periodo_id=periodo)
     if carreras_ids is not None:
         consulta = consulta.filter(carrera_id__in=carreras_ids)
     consulta = consulta.order_by("valor" if ascendente else "-valor")[:limite]

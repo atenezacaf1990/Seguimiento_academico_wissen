@@ -169,3 +169,12 @@ table.dataTable thead th { font-size: .78rem; text-transform: uppercase; letter-
 a { color: var(--wissen-primario); }
 a:hover { color: var(--wissen-primario-claro); }
 .text-primary { color: var(--wissen-primario) !important; }
+
+/* Niveles de riesgo de deserción */
+.chip.riesgo-CRITICO { background: rgba(168,24,24,.14); color: #A81818; }
+.chip.riesgo-ALTO { background: rgba(224,85,60,.15); color: #B8402A; }
+.chip.riesgo-MODERADO { background: rgba(240,160,32,.18); color: #8A5A08; }
+.kpi.riesgo-CRITICO::after { background: #A81818; }
+.kpi.riesgo-ALTO::after { background: #E0553C; }
+.kpi.riesgo-MODERADO::after { background: #F0A020; }
+.cursos-riesgo { font-size: .78rem; color: var(--texto-suave); }

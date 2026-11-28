@@ -112,6 +112,16 @@ TIPOS_CARGA = [
         "indicadores": ["estudiantes-inactivos", "porcentaje-estudiantes-conectados",
                         "riesgo-academico"],
     },
+    {
+        "codigo": "uso-plataforma",
+        "nombre": "EVA · Reporte de uso de la plataforma",
+        "descripcion": "Recursos y actividades (tareas, foros, H5P, etc.) configurados por curso.",
+        "procesador": "uso_plataforma",
+        "modelo_destino": "cargas.RegistroUsoPlataforma",
+        "columnas": ["course", "shortname", "fullname", "translated_name", "module_count"],
+        "opcionales": ["teachernames"],
+        "indicadores": [],
+    },
 ]
 
 PARAMETROS = [

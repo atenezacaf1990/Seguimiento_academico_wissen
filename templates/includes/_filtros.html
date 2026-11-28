@@ -1,6 +1,16 @@
 {# Filtros globales: se propagan por querystring y los consume la API vía JS #}
 <form class="filtros mb-3" method="get" id="formFiltros">
   <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label for="periodo">Período</label>
+      <select class="form-select form-select-sm" name="periodo" id="periodo">
+        {% for periodo in periodos %}
+        <option value="{{ periodo.id }}" {% if filtro_periodo == periodo.id|stringformat:'s' %}selected{% endif %}>{{ periodo.nombre }}{% if periodo.activo %} (vigente){% endif %}</option>
+        {% empty %}
+        <option value="">Sin períodos</option>
+        {% endfor %}
+      </select>
+    </div>
     <div class="col-md-3">
       <label for="fecha_corte">Fecha de corte</label>
       <select class="form-select form-select-sm" name="fecha_corte" id="fecha_corte">
@@ -11,7 +21,7 @@
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <label for="carrera">Carrera</label>
       <select class="form-select form-select-sm" name="carrera" id="carrera">
         <option value="">Todas las carreras</option>
@@ -26,9 +36,11 @@
         <i class="bi bi-arrow-counterclockwise"></i> Limpiar
       </a>
     </div>
+    {% if not ocultar_exportes %}
     <div class="col-md-3 text-md-end">
       <a class="btn btn-sm btn-outline-success" href="{% url 'reports:excel' %}?{{ request.GET.urlencode }}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
       <a class="btn btn-sm btn-outline-danger" href="{% url 'reports:pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
     </div>
+    {% endif %}
   </div>
 </form>

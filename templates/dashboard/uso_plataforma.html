@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block contenido %}
+{% include "includes/_filtros.html" %}
+
+<div class="row g-3">
+  <div class="col-xl-5">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera">
+        <h2><i class="bi bi-hdd-network text-primary"></i> Recursos y actividades configurados</h2>
+        <span class="text-secondary small">Por tipo (tareas, foros, H5P, etc.)</span>
+      </div>
+      <div class="tarjeta-cuerpo"><div class="grafico grafico-alto"><canvas id="gUsoPlataforma"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="tarjeta h-100">
+      <div class="tarjeta-cabecera">
+        <h2><i class="bi bi-table text-primary"></i> Detalle por curso</h2>
+        <span class="text-secondary small">Fuente: EVA · Reporte de uso de la plataforma</span>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <table class="table table-hover w-100" id="tablaUsoPlataforma">
+          <thead><tr>
+            <th>Carrera</th><th>Nivel</th><th>Curso</th><th>Docente(s)</th>
+            <th>Tipo de recurso</th><th class="text-end">Cantidad</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const G = window.WISSEN_GRAFICOS;
+
+async function pintarGraficoUso() {
+  const datos = await G.pintarBarrasSimple("gUsoPlataforma",
+    "/api/v1/distribucion-uso-plataforma/", "Cantidad");
+  if (!datos.etiquetas.length) {
+    document.getElementById("gUsoPlataforma").closest(".tarjeta-cuerpo").innerHTML =
+      '<div class="alert alert-info mb-0">Sin datos para el período/fecha seleccionados.</div>';
+  }
+}
+
+async function pintarTablaUso() {
+  const datos = await WISSEN.obtener("/api/v1/tablas/uso-plataforma/");
+  if (window.tablaUsoPlataforma) { window.tablaUsoPlataforma.destroy(); }
+  document.querySelector("#tablaUsoPlataforma tbody").innerHTML = "";
+  window.tablaUsoPlataforma = WISSEN.tabla("#tablaUsoPlataforma", {
+    data: datos.data, order: [[2, "asc"]],
+    columns: [
+      { data: "carrera" }, { data: "nivel" }, { data: "curso" }, { data: "docentes" },
+      { data: "tipo_recurso" },
+      { data: "cantidad", className: "text-end" },
+    ],
+  });
+}
+
+async function recargarGraficos() {
+  try {
+    await pintarGraficoUso();
+  } catch (error) { WISSEN.error(error.message); }
+}
+window.recargarGraficos = recargarGraficos;
+
+document.addEventListener("DOMContentLoaded", function () {
+  recargarGraficos();
+  pintarTablaUso();
+});
+</script>
+{% endblock %}

@@ -2,6 +2,16 @@
 {% block contenido %}
 <form class="filtros mb-3" method="get" id="formFiltros">
   <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label for="periodo">Período</label>
+      <select class="form-select form-select-sm" name="periodo" id="periodo">
+        {% for periodo in periodos %}
+        <option value="{{ periodo.id }}" {% if filtro_periodo == periodo.id|stringformat:'s' %}selected{% endif %}>{{ periodo.nombre }}{% if periodo.activo %} (vigente){% endif %}</option>
+        {% empty %}
+        <option value="">Sin períodos</option>
+        {% endfor %}
+      </select>
+    </div>
     <div class="col-md-3">
       <label for="fecha_corte">Fecha de corte</label>
       <select class="form-select form-select-sm" name="fecha_corte" id="fecha_corte">
@@ -10,14 +20,14 @@
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <label for="carrera">Carrera</label>
       <select class="form-select form-select-sm" name="carrera" id="carrera">
         <option value="">Todas</option>
         {% for c in carreras %}<option value="{{ c.id }}" {% if filtro_carrera == c.id|stringformat:'s' %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-md-5">
+    <div class="col-md-4">
       <label for="curso">Curso</label>
       <select class="form-select form-select-sm" name="curso" id="curso">
         <option value="">Seleccione un curso…</option>

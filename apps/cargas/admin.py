@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from apps.cargas.models import (CargaArchivo, ErrorCarga, RegistroInactividadDocente,
                                 RegistroInactividadEstudiante, RegistroRetroalimentacion,
-                                TipoCarga)
+                                RegistroUsoPlataforma, TipoCarga)
 
 
 @admin.register(TipoCarga)
@@ -46,3 +46,10 @@ class RegistroInactividadDocenteAdmin(admin.ModelAdmin):
 class RegistroInactividadEstudianteAdmin(admin.ModelAdmin):
     list_display = ("estudiante", "curso", "dias_sin_conexion", "ultimo_acceso", "fecha_corte")
     list_filter = ("fecha_corte", "curso__carrera")
+
+
+@admin.register(RegistroUsoPlataforma)
+class RegistroUsoPlataformaAdmin(admin.ModelAdmin):
+    list_display = ("curso", "tipo_recurso", "cantidad", "docentes", "fecha_corte")
+    list_filter = ("fecha_corte", "tipo_recurso", "curso__carrera")
+    search_fields = ("curso__materia", "docentes")

@@ -23,9 +23,17 @@ class BaseDashboardView(LoginRequiredMixin, TemplateView):
         contexto = super().get_context_data(**kwargs)
         usuario = self.request.user
         contexto["titulo"] = self.titulo
-        contexto["fecha_corte"] = self.request.GET.get("fecha_corte") or ultima_fecha_corte()
-        contexto["fechas_disponibles"] = (ValorIndicador.objects
-                                          .values_list("fecha_corte", flat=True)
+        periodo_vigente = PeriodoAcademico.vigente()
+        filtro_periodo = self.request.GET.get("periodo") or (
+            str(periodo_vigente.id) if periodo_vigente else ""
+        )
+        contexto["filtro_periodo"] = filtro_periodo
+        contexto["fecha_corte"] = (self.request.GET.get("fecha_corte")
+                                   or ultima_fecha_corte(periodo=filtro_periodo or None))
+        fechas = ValorIndicador.objects.all()
+        if filtro_periodo:
+            fechas = fechas.filter(periodo_id=filtro_periodo)
+        contexto["fechas_disponibles"] = (fechas.values_list("fecha_corte", flat=True)
                                           .distinct().order_by("-fecha_corte")[:24])
         contexto["carreras"] = filtrar_por_carrera(
             Carrera.objects.filter(activo=True), usuario, "id"
@@ -64,7 +72,8 @@ class DashboardCarreraView(BaseDashboardView):
             contexto["carrera"] = get_object_or_404(Carrera, pk=seleccionada)
             contexto["cursos"] = Curso.objects.filter(carrera_id=seleccionada).order_by("materia")
             contexto["valores"] = valores_institucionales(
-                fecha_corte=contexto["fecha_corte"], carrera=seleccionada
+                fecha_corte=contexto["fecha_corte"], periodo=contexto["filtro_periodo"],
+                carrera=seleccionada
             )
         return contexto
 
@@ -83,12 +92,15 @@ class DashboardCursoView(BaseDashboardView):
         if seleccionado:
             contexto["curso"] = get_object_or_404(Curso, pk=seleccionado)
             contexto["valores"] = valores_institucionales(
-                fecha_corte=contexto["fecha_corte"], curso=seleccionado
+                fecha_corte=contexto["fecha_corte"], periodo=contexto["filtro_periodo"],
+                curso=seleccionado
             )
-            contexto["actividades"] = (contexto["curso"].registros_retroalimentacion
-                                       .filter(carga__vigente=True)
-                                       .select_related("actividad", "docente")
-                                       .order_by("actividad__nombre"))
+            actividades = (contexto["curso"].registros_retroalimentacion
+                          .filter(carga__vigente=True)
+                          .select_related("actividad", "docente"))
+            if contexto["filtro_periodo"]:
+                actividades = actividades.filter(carga__periodo_id=contexto["filtro_periodo"])
+            contexto["actividades"] = actividades.order_by("actividad__nombre")
         return contexto
 
 
@@ -112,12 +124,15 @@ class DashboardDocenteView(BaseDashboardView):
             contexto["docente"] = get_object_or_404(Docente, pk=seleccionado)
             contexto["docente_seleccionado"] = int(seleccionado)
             contexto["valores"] = valores_institucionales(
-                fecha_corte=contexto["fecha_corte"], docente=seleccionado
+                fecha_corte=contexto["fecha_corte"], periodo=contexto["filtro_periodo"],
+                docente=seleccionado
             )
-            contexto["detalle"] = (contexto["docente"].registros_retroalimentacion
-                                   .filter(carga__vigente=True)
-                                   .select_related("curso", "actividad")
-                                   .order_by("curso__materia", "actividad__nombre"))
+            detalle = (contexto["docente"].registros_retroalimentacion
+                      .filter(carga__vigente=True)
+                      .select_related("curso", "actividad"))
+            if contexto["filtro_periodo"]:
+                detalle = detalle.filter(carga__periodo_id=contexto["filtro_periodo"])
+            contexto["detalle"] = detalle.order_by("curso__materia", "actividad__nombre")
         return contexto
 
 
@@ -136,9 +151,21 @@ class DashboardEstudianteView(BaseDashboardView):
         if seleccionado:
             estudiante = get_object_or_404(Estudiante, pk=seleccionado)
             contexto["estudiante"] = estudiante
-            contexto["inactividad"] = (estudiante.registros_inactividad
-                                       .filter(carga__vigente=True)
-                                       .select_related("curso", "curso__carrera")
-                                       .order_by("-dias_sin_conexion"))
+            inactividad = (estudiante.registros_inactividad
+                          .filter(carga__vigente=True)
+                          .select_related("curso", "curso__carrera"))
+            if contexto["filtro_periodo"]:
+                inactividad = inactividad.filter(carga__periodo_id=contexto["filtro_periodo"])
+            contexto["inactividad"] = inactividad.order_by("-dias_sin_conexion")
         contexto["total_estudiantes"] = estudiantes.count()
         return contexto
+
+
+class DashboardRiesgoDesercionView(BaseDashboardView):
+    template_name = "dashboard/riesgo_desercion.html"
+    titulo = "Riesgo de deserción · inactividad en el EVA"
+
+
+class DashboardUsoPlataformaView(BaseDashboardView):
+    template_name = "dashboard/uso_plataforma.html"
+    titulo = "Uso de la plataforma"

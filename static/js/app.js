@@ -43,7 +43,7 @@
     parametrosFiltro() {
       const parametros = new URLSearchParams(window.location.search);
       const salida = new URLSearchParams();
-      ["fecha_corte", "carrera", "curso", "docente"].forEach(function (clave) {
+      ["periodo", "fecha_corte", "carrera", "curso", "docente"].forEach(function (clave) {
         if (parametros.get(clave)) salida.set(clave, parametros.get(clave));
       });
       return salida;
@@ -107,7 +107,15 @@
     const formularioFiltros = document.getElementById("formFiltros");
     if (formularioFiltros) {
       formularioFiltros.querySelectorAll("select").forEach(function (campo) {
-        campo.addEventListener("change", () => formularioFiltros.submit());
+        campo.addEventListener("change", function () {
+          // Al cambiar de período, la fecha de corte seleccionada ya no aplica:
+          // se limpia para que el servidor proponga la última fecha del nuevo período.
+          if (campo.name === "periodo") {
+            const corte = formularioFiltros.querySelector('[name="fecha_corte"]');
+            if (corte) corte.disabled = true;
+          }
+          formularioFiltros.submit();
+        });
       });
     }
   });

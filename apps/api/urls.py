@@ -23,7 +23,11 @@ urlpatterns = [
     path("series/<slug:slug>/", views.serie, name="serie"),
     path("ranking/<slug:slug>/", views.ranking_indicador, name="ranking"),
     path("distribucion-inactividad/", views.distribucion_inactividad, name="distribucion"),
+    path("distribucion-uso-plataforma/", views.distribucion_uso_plataforma,
+         name="distribucion_uso_plataforma"),
     path("tablas/retroalimentacion/", views.tabla_retroalimentacion, name="tabla_retro"),
+    path("tablas/uso-plataforma/", views.tabla_uso_plataforma, name="tabla_uso_plataforma"),
+    path("riesgo-desercion/", views.riesgo_desercion, name="riesgo_desercion"),
     path("tablas/inactividad/<str:ambito>/", views.tabla_inactividad, name="tabla_inactividad"),
     path("auth/token/", token_views.obtain_auth_token, name="token"),
 ]

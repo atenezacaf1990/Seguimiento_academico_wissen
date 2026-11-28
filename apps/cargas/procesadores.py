@@ -108,6 +108,25 @@ class ProcesadorBase:
         self.cache[clave] = curso
         return curso
 
+    def obtener_curso_por_reporte(self, id_externo, shortname, fullname):
+        """Vincula con el curso ya existente por su código de shortname (el `course` de
+        Moodle no se guarda en el catálogo, así que no sirve como clave de búsqueda);
+        si aún no existe ningún curso con ese código, crea uno mínimo sin carrera asignada
+        en vez de sobrescribir el que ya trajeron los otros reportes."""
+        partes = dividir_nombre_curso(shortname) if shortname else {}
+        codigo = (partes.get("codigo") or slugificar(fullname or shortname or ""))[:80]
+        clave = f"curso-reporte:{codigo or id_externo}"
+        if clave in self.cache:
+            return self.cache[clave]
+        curso = Curso.objects.filter(codigo=codigo).first() if codigo else None
+        if curso is None:
+            carrera = self.obtener_carrera("SIN CARRERA")
+            nivel = (self.obtener_nivel(carrera, partes.get("nivel"))
+                    if partes.get("nivel") else None)
+            curso = self.obtener_curso(carrera, nivel, fullname or shortname, shortname)
+        self.cache[clave] = curso
+        return curso
+
     def obtener_docente(self, fila, campo_nombre="firstname", campo_apellido="lastname"):
         email = normalizar_texto(fila.get("email")).lower()
         if not email:
@@ -201,6 +220,27 @@ class ProcesadorInactividadDocentes(ProcesadorBase):
             docente=docente, curso=curso,
             ultimo_acceso=parsear_fecha(fila.get("ultima_fecha_ingreso_curso")),
             dias_sin_conexion=parsear_entero(fila.get("dias_sin_conectarse")),
+        )
+
+
+@registrar_procesador("uso_plataforma")
+class ProcesadorUsoPlataforma(ProcesadorBase):
+    """Reporte de uso de la plataforma: recursos/actividades configurados por curso (EVA)."""
+
+    columnas_requeridas = ("course", "shortname", "fullname", "translated_name",
+                           "module_count")
+
+    def procesar_fila(self, fila, numero):
+        from apps.cargas.models import RegistroUsoPlataforma
+
+        curso = self.obtener_curso_por_reporte(fila.get("course"), fila.get("shortname"),
+                                               fila.get("fullname"))
+        return RegistroUsoPlataforma.objects.create(
+            carga=self.carga, fecha_corte=self.carga.fecha_corte, datos_origen=fila,
+            curso=curso,
+            tipo_recurso=normalizar_texto(fila.get("translated_name")) or "Otro",
+            cantidad=parsear_entero(fila.get("module_count")),
+            docentes=normalizar_texto(fila.get("teachernames"))[:255],
         )
 
 
