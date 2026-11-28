@@ -30,6 +30,7 @@
       <a href="{% url 'dashboard:docente' %}" class="{% if request.resolver_match.url_name == 'docente' %}activo{% endif %}"><i class="bi bi-person-video3"></i> Por docente</a>
       <a href="{% url 'dashboard:estudiante' %}" class="{% if request.resolver_match.url_name == 'estudiante' %}activo{% endif %}"><i class="bi bi-people"></i> Estudiantes</a>
       <a href="{% url 'dashboard:riesgo_desercion' %}" class="{% if request.resolver_match.url_name == 'riesgo_desercion' %}activo{% endif %}"><i class="bi bi-exclamation-octagon"></i> Riesgo de deserción</a>
+      <a href="{% url 'dashboard:docentes_sin_conexion' %}" class="{% if request.resolver_match.url_name == 'docentes_sin_conexion' %}activo{% endif %}"><i class="bi bi-person-x"></i> Docentes sin conexión</a>
       <a href="{% url 'dashboard:uso_plataforma' %}" class="{% if request.resolver_match.url_name == 'uso_plataforma' %}activo{% endif %}"><i class="bi bi-hdd-network"></i> Uso de la plataforma</a>
       <span class="nav-seccion">Gestión</span>
       <a href="{% url 'indicadores:lista' %}"><i class="bi bi-bullseye"></i> Indicadores (BSC)</a>

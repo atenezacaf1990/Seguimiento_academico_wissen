@@ -2,7 +2,7 @@
 from datetime import date
 
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.views.generic import TemplateView, View
 
 from apps.core.permisos import filtrar_valores
@@ -125,11 +125,13 @@ class ExportarPDFView(LoginRequiredMixin, View):
 
 
 class ExportarRiesgoExcelView(LoginRequiredMixin, View):
-    """Listado de estudiantes en riesgo de deserción (respeta período, corte, carrera y nivel)."""
+    """Estudiantes o docentes priorizados por inactividad en el EVA (respeta los filtros)."""
 
     COLORES = {"CRITICO": "#F8D7D7", "ALTO": "#FCE3D2", "MODERADO": "#FFF4CC"}
 
-    def get(self, request):
+    ARCHIVOS = {"estudiantes": "riesgo_desercion", "docentes": "docentes_sin_conexion"}
+
+    def get(self, request, ambito="estudiantes"):
         from io import BytesIO
 
         import xlsxwriter
@@ -138,9 +140,12 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
 
         from apps.carreras.models import Carrera
         from apps.core.models import PeriodoAcademico
-        from apps.estudiantes import riesgo
+        from apps.indicadores import riesgo
 
-        fecha_corte, umbral, filas = riesgo.desde_request(request)
+        if ambito not in riesgo.AMBITOS:
+            raise Http404
+        persona = riesgo.AMBITOS[ambito]
+        fecha_corte, umbral, filas = riesgo.desde_request(request, ambito)
         periodo = (PeriodoAcademico.objects.filter(pk=request.GET.get("periodo")).first()
                    if request.GET.get("periodo") else PeriodoAcademico.vigente())
         carrera = (Carrera.objects.filter(pk=request.GET["carrera"]).first()
@@ -177,9 +182,9 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
                 hoja.write(indice, 1, valor)
             return 3 + len(meta) + 1
 
-        hoja = libro.add_worksheet("Riesgo de deserción")
-        fila_inicio = encabezado(hoja, "Estudiantes en riesgo de deserción")
-        columnas = [("Nivel de riesgo", 14), ("Estudiante", 34), ("Correo", 34),
+        hoja = libro.add_worksheet(persona["titulo"])
+        fila_inicio = encabezado(hoja, persona["subtitulo"])
+        columnas = [("Nivel de riesgo", 14), (persona["singular"], 34), ("Correo", 34),
                     ("Carrera(s)", 40), ("Nivel(es)", 18), ("Días máx. sin ingresar", 12),
                     ("Promedio de días", 11), ("Cursos sin ingresar", 11),
                     ("Último acceso", 17), ("Cursos (días)", 60)]
@@ -190,26 +195,28 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
             formato = por_nivel[fila["nivel"]]
             numero = fila_inicio + desplazamiento
             hoja.write(numero, 0, fila["nivel_texto"], por_nivel_negrita[fila["nivel"]])
-            hoja.write(numero, 1, fila["estudiante"], formato)
+            hoja.write(numero, 1, fila["nombre"], formato)
             hoja.write(numero, 2, fila["email"], formato)
             hoja.write(numero, 3, fila["carreras"], formato)
             hoja.write(numero, 4, fila["niveles"], formato)
             hoja.write_number(numero, 5, fila["dias_max"], formato)
             hoja.write_number(numero, 6, fila["dias_promedio"], formato)
             hoja.write_number(numero, 7, fila["cursos_inactivos"], formato)
-            hoja.write(numero, 8, (timezone.localtime(fila["ultimo_acceso"]).strftime("%d/%m/%Y %H:%M")
-                                   if fila["ultimo_acceso"] else "Sin registro"), formato)
-            hoja.write(numero, 9, "; ".join(f"{c['curso']} ({c['dias']})" for c in fila["cursos"]),
-                       formato)
+            acceso = fila["ultimo_acceso"]
+            hoja.write(numero, 8, (timezone.localtime(acceso).strftime("%d/%m/%Y %H:%M")
+                                   if acceso else "Sin registro"), formato)
+            cursos = "; ".join(f"{c['curso']} ({c['dias']})" for c in fila["cursos"])
+            hoja.write(numero, 9, cursos, formato)
         hoja.freeze_panes(fila_inicio + 1, 2)
         if filas:
             hoja.autofilter(fila_inicio, 0, fila_inicio + len(filas), len(columnas) - 1)
         else:
-            hoja.write(fila_inicio + 1, 0, "No hay estudiantes en riesgo con los filtros elegidos.")
+            hoja.write(fila_inicio + 1, 0, f"No hay {persona['plural'].lower()} sin conexión "
+                                           "con los filtros elegidos.")
 
         detalle = libro.add_worksheet("Detalle por curso")
         fila_inicio = encabezado(detalle, "Detalle de inactividad por curso")
-        columnas = [("Nivel de riesgo", 14), ("Estudiante", 34), ("Correo", 34),
+        columnas = [("Nivel de riesgo", 14), (persona["singular"], 34), ("Correo", 34),
                     ("Carrera(s)", 40), ("Curso", 45), ("Días sin ingresar al curso", 14)]
         for indice, (nombre, ancho) in enumerate(columnas):
             detalle.write(fila_inicio, indice, nombre, cabecera)
@@ -220,7 +227,7 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
             for curso in fila["cursos"]:
                 numero += 1
                 detalle.write(numero, 0, fila["nivel_texto"], por_nivel_negrita[fila["nivel"]])
-                detalle.write(numero, 1, fila["estudiante"], formato)
+                detalle.write(numero, 1, fila["nombre"], formato)
                 detalle.write(numero, 2, fila["email"], formato)
                 detalle.write(numero, 3, fila["carreras"], formato)
                 detalle.write(numero, 4, curso["curso"], formato)
@@ -234,6 +241,6 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
             buffer.getvalue(),
             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
-        nombre = f"riesgo_desercion_{fecha_corte or date.today()}.xlsx"
+        nombre = f"{self.ARCHIVOS[ambito]}_{fecha_corte or date.today()}.xlsx"
         respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
         return respuesta

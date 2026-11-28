@@ -1,4 +1,4 @@
-"""Clasificación de estudiantes en riesgo de deserción por inactividad en el EVA.
+"""Priorización de estudiantes y docentes según días sin conexión al EVA.
 
 Niveles relativos al umbral de días sin conexión (parámetro DIAS_SIN_CONEXION):
     MODERADO  ≥ 1 × umbral
@@ -7,13 +7,24 @@ Niveles relativos al umbral de días sin conexión (parámetro DIAS_SIN_CONEXION
 """
 from django.db.models import Max
 
-from apps.cargas.models import RegistroInactividadEstudiante
+from apps.cargas.models import RegistroInactividadDocente, RegistroInactividadEstudiante
 from apps.indicadores.servicios import obtener_umbral_dias
 
 NIVELES = {
     "CRITICO": {"etiqueta": "Crítico", "factor": 3, "orden": 0},
     "ALTO": {"etiqueta": "Alto", "factor": 2, "orden": 1},
     "MODERADO": {"etiqueta": "Moderado", "factor": 1, "orden": 2},
+}
+
+AMBITOS = {
+    "estudiantes": {"modelo": RegistroInactividadEstudiante, "persona": "estudiante",
+                    "singular": "Estudiante", "plural": "Estudiantes",
+                    "titulo": "Riesgo de deserción",
+                    "subtitulo": "Estudiantes en riesgo de deserción"},
+    "docentes": {"modelo": RegistroInactividadDocente, "persona": "docente",
+                 "singular": "Docente", "plural": "Docentes",
+                 "titulo": "Docentes sin conexión",
+                 "subtitulo": "Docentes sin conexión al EVA"},
 }
 
 
@@ -24,11 +35,13 @@ def clasificar(dias, umbral):
     return None
 
 
-def estudiantes_en_riesgo(periodo_id=None, fecha_corte=None, carrera_id=None,
-                          carreras_permitidas=None, nivel=None):
-    """Devuelve (fecha_corte, umbral, filas) con una fila por estudiante."""
+def personas_en_riesgo(ambito="estudiantes", periodo_id=None, fecha_corte=None,
+                       carrera_id=None, carreras_permitidas=None, nivel=None):
+    """Devuelve (fecha_corte, umbral, filas) con una fila por persona."""
+    configuracion = AMBITOS[ambito]
+    campo = configuracion["persona"]
     umbral = obtener_umbral_dias()
-    base = RegistroInactividadEstudiante.objects.filter(carga__vigente=True)
+    base = configuracion["modelo"].objects.filter(carga__vigente=True)
     if periodo_id:
         base = base.filter(carga__periodo_id=periodo_id)
     fecha_corte = fecha_corte or base.aggregate(f=Max("fecha_corte"))["f"]
@@ -36,7 +49,7 @@ def estudiantes_en_riesgo(periodo_id=None, fecha_corte=None, carrera_id=None,
         return None, umbral, []
 
     consulta = (base.filter(fecha_corte=fecha_corte, dias_sin_conexion__gte=umbral)
-                .select_related("estudiante", "curso", "curso__carrera", "curso__nivel"))
+                .select_related(campo, "curso", "curso__carrera", "curso__nivel"))
     if carreras_permitidas is not None:
         consulta = consulta.filter(curso__carrera_id__in=carreras_permitidas or [0])
     if carrera_id:
@@ -44,11 +57,11 @@ def estudiantes_en_riesgo(periodo_id=None, fecha_corte=None, carrera_id=None,
 
     agrupado = {}
     for registro in consulta:
-        estudiante = registro.estudiante
-        fila = agrupado.setdefault(estudiante.pk, {
-            "id": estudiante.pk,
-            "estudiante": str(estudiante),
-            "email": estudiante.email,
+        persona = getattr(registro, campo)
+        fila = agrupado.setdefault(persona.pk, {
+            "id": persona.pk,
+            "nombre": f"{persona.apellidos} {persona.nombres}".strip(),
+            "email": persona.email,
             "carreras": set(),
             "niveles": set(),
             "cursos": [],
@@ -85,11 +98,11 @@ def estudiantes_en_riesgo(periodo_id=None, fecha_corte=None, carrera_id=None,
             "nivel_texto": NIVELES[clave]["etiqueta"],
         })
     filas.sort(key=lambda f: (NIVELES[f["nivel"]]["orden"], -f["dias_max"],
-                              -f["cursos_inactivos"], f["estudiante"]))
+                              -f["cursos_inactivos"], f["nombre"]))
     return fecha_corte, umbral, filas
 
 
-def desde_request(request):
+def desde_request(request, ambito="estudiantes"):
     """Aplica los filtros del querystring (período, corte, carrera, nivel) y el rol."""
     from datetime import datetime
 
@@ -106,8 +119,8 @@ def desde_request(request):
         except ValueError:
             fecha_corte = None
     nivel = request.GET.get("nivel")
-    return estudiantes_en_riesgo(
-        periodo_id=periodo_id, fecha_corte=fecha_corte,
+    return personas_en_riesgo(
+        ambito=ambito, periodo_id=periodo_id, fecha_corte=fecha_corte,
         carrera_id=request.GET.get("carrera") or None,
         carreras_permitidas=request.user.carreras_permitidas_ids(),
         nivel=nivel if nivel in NIVELES else None,

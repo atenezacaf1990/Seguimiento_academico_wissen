@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block subtitulo %}
-<div class="subtitulo" id="subtituloRiesgo">Estudiantes sin ingresar al EVA, priorizados por días de inactividad</div>
+<div class="subtitulo">{{ persona.plural }} sin ingresar al EVA, priorizados por días de inactividad</div>
 {% endblock %}
 
 {% block contenido %}
@@ -17,7 +17,7 @@
   </div>
   <div class="col-xl-8">
     <div class="tarjeta h-100">
-      <div class="tarjeta-cabecera"><h2><i class="bi bi-bar-chart-steps text-primary"></i> Carreras con más estudiantes en riesgo</h2></div>
+      <div class="tarjeta-cabecera"><h2><i class="bi bi-bar-chart-steps text-primary"></i> Carreras con más {{ persona.plural|lower }} en riesgo</h2></div>
       <div class="tarjeta-cuerpo"><div class="grafico grafico-bajo"><canvas id="gCarreras"></canvas></div></div>
     </div>
   </div>
@@ -25,7 +25,7 @@
 
 <div class="tarjeta">
   <div class="tarjeta-cabecera">
-    <h2><i class="bi bi-person-exclamation text-danger"></i> Estudiantes en riesgo</h2>
+    <h2><i class="bi bi-person-exclamation text-danger"></i> {{ persona.plural }} sin conexión</h2>
     <div class="d-flex gap-2 align-items-center">
       <select class="form-select form-select-sm w-auto" id="filtroNivel" aria-label="Nivel de riesgo">
         <option value="">Todos los niveles</option>
@@ -33,7 +33,7 @@
         <option value="ALTO">Alto</option>
         <option value="MODERADO">Moderado</option>
       </select>
-      <a class="btn btn-sm btn-success" id="btnExcelRiesgo" href="{% url 'reports:riesgo_excel' %}">
+      <a class="btn btn-sm btn-success" id="btnExcelRiesgo" href="{% url 'reports:riesgo_excel' ambito %}">
         <i class="bi bi-file-earmark-excel"></i> Descargar Excel
       </a>
     </div>
@@ -42,7 +42,7 @@
     <p class="text-secondary small mb-2" id="textoCriterio"></p>
     <table class="table table-hover w-100" id="tablaRiesgo">
       <thead><tr>
-        <th>Riesgo</th><th>Estudiante</th><th>Correo</th><th>Carrera(s)</th>
+        <th>Nivel</th><th>{{ persona.singular }}</th><th>Correo</th><th>Carrera(s)</th>
         <th class="text-end">Días máx.</th><th class="text-end">Prom.</th>
         <th class="text-end">Cursos</th><th>Último acceso</th>
       </tr></thead>
@@ -55,6 +55,8 @@
 {% block scripts %}
 <script>
 const G = window.WISSEN_GRAFICOS;
+const AMBITO = "{{ ambito|escapejs }}";
+const ETIQUETA_NIVEL = "{% if ambito == 'docentes' %}Inactividad{% else %}Riesgo{% endif %}";
 const NIVELES = [
   { clave: "CRITICO", texto: "Crítico", color: "#A81818", icono: "bi-exclamation-octagon-fill" },
   { clave: "ALTO", texto: "Alto", color: "#E0553C", icono: "bi-exclamation-triangle-fill" },
@@ -89,11 +91,11 @@ function pintarTarjetas(datos) {
   const tarjetas = NIVELES.map(n =>
     '<div class="col-xl-3 col-md-6"><div class="kpi riesgo-' + n.clave + '" role="button" ' +
     'data-nivel="' + n.clave + '" title="Filtrar por este nivel">' +
-    '<div class="kpi-etiqueta"><i class="bi ' + n.icono + '" style="color:' + n.color + '"></i> Riesgo ' + n.texto + '</div>' +
+    '<div class="kpi-etiqueta"><i class="bi ' + n.icono + '" style="color:' + n.color + '"></i> ' + ETIQUETA_NIVEL + ' ' + n.texto.toLowerCase() + '</div>' +
     '<div class="kpi-valor">' + (r.niveles[n.clave] || 0).toLocaleString("es-EC") + '</div>' +
     '<div class="kpi-meta">' + rango[n.clave] + ' sin ingresar al EVA</div></div></div>');
   tarjetas.push('<div class="col-xl-3 col-md-6"><div class="kpi" role="button" data-nivel="">' +
-    '<div class="kpi-etiqueta"><i class="bi bi-people"></i> Total en riesgo</div>' +
+    '<div class="kpi-etiqueta"><i class="bi bi-people"></i> Total sin conexión</div>' +
     '<div class="kpi-valor">' + r.total.toLocaleString("es-EC") + '</div>' +
     '<div class="kpi-meta">Corte ' + (datos.fecha_corte || "—") + '</div></div></div>');
   const contenedor = document.getElementById("contenedorNiveles");
@@ -130,7 +132,7 @@ function pintarTabla(datos) {
     columns: [
       { data: "nivel", render: (v, tipo, fila) => tipo === "display"
           ? '<span class="chip riesgo-' + esc(v) + '">' + esc(fila.nivel_texto) + "</span>" : v },
-      { data: "estudiante", render: (v, tipo, fila) => tipo === "display"
+      { data: "nombre", render: (v, tipo, fila) => tipo === "display"
           ? esc(v) + '<div class="cursos-riesgo">' +
             fila.cursos.map(c => esc(c.curso) + " (" + c.dias + " d)").join(" · ") + "</div>"
           : v + " " + fila.cursos.map(c => c.curso).join(" ") },
@@ -148,7 +150,7 @@ function pintarTabla(datos) {
 
 async function recargarGraficos() {
   try {
-    const datos = await WISSEN.obtener("/api/v1/riesgo-desercion/");
+    const datos = await WISSEN.obtener("/api/v1/riesgo/" + AMBITO + "/");
     pintarTarjetas(datos);
     pintarGraficos(datos.resumen);
     return datos;

@@ -27,7 +27,7 @@ urlpatterns = [
          name="distribucion_uso_plataforma"),
     path("tablas/retroalimentacion/", views.tabla_retroalimentacion, name="tabla_retro"),
     path("tablas/uso-plataforma/", views.tabla_uso_plataforma, name="tabla_uso_plataforma"),
-    path("riesgo-desercion/", views.riesgo_desercion, name="riesgo_desercion"),
+    path("riesgo/<str:ambito>/", views.riesgo_inactividad, name="riesgo"),
     path("tablas/inactividad/<str:ambito>/", views.tabla_inactividad, name="tabla_inactividad"),
     path("auth/token/", token_views.obtain_auth_token, name="token"),
 ]

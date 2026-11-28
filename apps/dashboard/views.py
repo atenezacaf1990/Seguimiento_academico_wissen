@@ -161,9 +161,21 @@ class DashboardEstudianteView(BaseDashboardView):
         return contexto
 
 
-class DashboardRiesgoDesercionView(BaseDashboardView):
-    template_name = "dashboard/riesgo_desercion.html"
-    titulo = "Riesgo de deserción · inactividad en el EVA"
+class DashboardRiesgoView(BaseDashboardView):
+    """Priorización por días sin conexión al EVA; `ambito` = estudiantes | docentes."""
+
+    template_name = "dashboard/riesgo.html"
+    ambito = "estudiantes"
+
+    def get_context_data(self, **kwargs):
+        from apps.indicadores.riesgo import AMBITOS
+
+        persona = AMBITOS[self.ambito]
+        self.titulo = f"{persona['titulo']} · inactividad en el EVA"
+        contexto = super().get_context_data(**kwargs)
+        contexto["ambito"] = self.ambito
+        contexto["persona"] = persona
+        return contexto
 
 
 class DashboardUsoPlataformaView(BaseDashboardView):

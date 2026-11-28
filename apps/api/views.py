@@ -2,6 +2,7 @@
 from datetime import datetime
 
 from django.db.models import Avg, Count, Sum
+from django.http import Http404
 from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import api_view, permission_classes
@@ -19,8 +20,8 @@ from apps.core.models import PeriodoAcademico
 from apps.core.permisos import filtrar_por_carrera, filtrar_valores
 from apps.cursos.models import Curso
 from apps.docentes.models import Docente
-from apps.estudiantes import riesgo
 from apps.estudiantes.models import Estudiante
+from apps.indicadores import riesgo
 from apps.indicadores.models import Dimension, Indicador, NivelAgregacion, ValorIndicador
 from apps.indicadores.servicios import ranking, serie_historica, ultima_fecha_corte
 
@@ -370,12 +371,14 @@ def tabla_uso_plataforma(request):
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
-def riesgo_desercion(request):
-    """Estudiantes agrupados por nivel de riesgo según días sin conexión al EVA."""
-    fecha_corte, umbral, filas = riesgo.desde_request(request)
+def riesgo_inactividad(request, ambito):
+    """Estudiantes o docentes agrupados por nivel de riesgo según días sin conexión al EVA."""
+    if ambito not in riesgo.AMBITOS:
+        raise Http404
+    fecha_corte, umbral, filas = riesgo.desde_request(request, ambito)
     datos = [{**fila,
-              "ultimo_acceso": (timezone.localtime(fila["ultimo_acceso"]).strftime("%d/%m/%Y %H:%M")
-                                if fila["ultimo_acceso"] else "")}
+              "ultimo_acceso": (timezone.localtime(fila["ultimo_acceso"])
+                                .strftime("%d/%m/%Y %H:%M") if fila["ultimo_acceso"] else "")}
              for fila in filas]
     return Response({"fecha_corte": fecha_corte, "umbral": umbral,
                      "resumen": riesgo.resumir(filas), "data": datos})
