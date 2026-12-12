@@ -36,7 +36,8 @@ def clasificar(dias, umbral):
 
 
 def personas_en_riesgo(ambito="estudiantes", periodo_id=None, fecha_corte=None,
-                       carrera_id=None, carreras_permitidas=None, nivel=None):
+                       carrera_id=None, carreras_permitidas=None, nivel=None,
+                       carreras_incluidas=None):
     """Devuelve (fecha_corte, umbral, filas) con una fila por persona."""
     configuracion = AMBITOS[ambito]
     campo = configuracion["persona"]
@@ -54,6 +55,10 @@ def personas_en_riesgo(ambito="estudiantes", periodo_id=None, fecha_corte=None,
         consulta = consulta.filter(curso__carrera_id__in=carreras_permitidas or [0])
     if carrera_id:
         consulta = consulta.filter(curso__carrera_id=carrera_id)
+    if carreras_incluidas is not None:
+        # Selección manual de carreras que entran al análisis (p. ej. excluir duales
+        # cuyas materias son por módulo y generan falsos positivos de inactividad).
+        consulta = consulta.filter(curso__carrera_id__in=carreras_incluidas or [0])
 
     agrupado = {}
     for registro in consulta:
@@ -124,7 +129,16 @@ def desde_request(request, ambito="estudiantes"):
         carrera_id=request.GET.get("carrera") or None,
         carreras_permitidas=request.user.carreras_permitidas_ids(),
         nivel=nivel if nivel in NIVELES else None,
+        carreras_incluidas=carreras_incluidas_desde_request(request),
     )
+
+
+def carreras_incluidas_desde_request(request):
+    """`carreras_incluidas=1,2,3` → [1, 2, 3]; ausente → None (todas); vacío → []."""
+    if "carreras_incluidas" not in request.GET:
+        return None
+    return [int(valor) for valor in request.GET["carreras_incluidas"].split(",")
+            if valor.strip().isdigit()]
 
 
 def resumir(filas):

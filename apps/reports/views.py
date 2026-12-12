@@ -151,6 +151,11 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
         carrera = (Carrera.objects.filter(pk=request.GET["carrera"]).first()
                    if request.GET.get("carrera") else None)
         nivel = riesgo.NIVELES.get(request.GET.get("nivel"), {}).get("etiqueta")
+        incluidas = riesgo.carreras_incluidas_desde_request(request)
+        texto_incluidas = ("Todas" if incluidas is None else
+                           ", ".join(Carrera.objects.filter(pk__in=incluidas)
+                                     .order_by("nombre").values_list("nombre", flat=True))
+                           or "Ninguna")
 
         buffer = BytesIO()
         libro = xlsxwriter.Workbook(buffer, {"in_memory": True})
@@ -172,6 +177,7 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
                 ("Período", str(periodo) if periodo else "—"),
                 ("Fecha de corte", fecha_corte.strftime("%d/%m/%Y") if fecha_corte else "—"),
                 ("Carrera", carrera.nombre if carrera else "Todas"),
+                ("Carreras incluidas", texto_incluidas),
                 ("Nivel de riesgo", nivel or "Todos"),
                 ("Criterio", f"Moderado ≥ {umbral} días · Alto ≥ {umbral * 2} días · "
                              f"Crítico ≥ {umbral * 3} días sin ingresar al EVA"),

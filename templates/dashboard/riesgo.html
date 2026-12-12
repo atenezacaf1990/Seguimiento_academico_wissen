@@ -6,6 +6,52 @@
 {% block contenido %}
 {% include "includes/_filtros.html" with ocultar_exportes=True %}
 
+<div class="tarjeta mb-3" id="panelCarreras">
+  <div class="tarjeta-cabecera">
+    <h2>
+      <button class="btn btn-link p-0 text-reset text-decoration-none fw-semibold" type="button"
+              data-bs-toggle="collapse" data-bs-target="#listaCarreras" aria-expanded="false"
+              aria-controls="listaCarreras">
+        <i class="bi bi-ui-checks text-primary"></i> Carreras incluidas en el análisis
+        <span class="chip neutro ms-1" id="contadorCarreras"></span>
+        <i class="bi bi-chevron-down small"></i>
+      </button>
+    </h2>
+    <div class="d-flex gap-2 flex-wrap">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-accion="todas">Todas</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-accion="ninguna">Ninguna</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-accion="sin-duales"
+              title="Desmarca las carreras duales (materias por módulo)">Excluir duales</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btnAplicarCarreras" disabled>
+        <i class="bi bi-check2"></i> Aplicar
+      </button>
+    </div>
+  </div>
+  <div class="collapse" id="listaCarreras">
+    <div class="tarjeta-cuerpo">
+      <p class="text-secondary small mb-2">
+        Solo las carreras marcadas entran al conteo, los gráficos, la tabla y el Excel.
+        Útil para excluir carreras duales cuyas materias son por módulo y pueden generar falsos positivos.
+        La selección se guarda en este navegador.
+      </p>
+      <div class="row g-1">
+        {% for carrera in carreras %}
+        <div class="col-xl-4 col-md-6">
+          <div class="form-check">
+            <input class="form-check-input chk-carrera" type="checkbox" value="{{ carrera.id }}"
+                   id="chkCarrera{{ carrera.id }}"
+                   data-dual="{% if carrera.modalidad == 'DUAL' or 'DUAL' in carrera.nombre|upper %}1{% endif %}">
+            <label class="form-check-label small" for="chkCarrera{{ carrera.id }}">{{ carrera.nombre }}</label>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-secondary small mb-0">No hay carreras disponibles.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="row g-3 mb-3" id="contenedorNiveles"></div>
 
 <div class="row g-3 mb-3">
@@ -63,6 +109,57 @@ const NIVELES = [
   { clave: "MODERADO", texto: "Moderado", color: "#F0A020", icono: "bi-exclamation-circle-fill" },
 ];
 let tablaRiesgo = null;
+const CLAVE_EXCLUIDAS = "wissen.riesgo.carrerasExcluidas";
+
+// Se guardan las EXCLUIDAS: una carrera nueva entra al análisis por defecto.
+function carrerasExcluidasGuardadas() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_EXCLUIDAS) || "[]").map(String); }
+  catch (e) { return []; }
+}
+
+function casillasCarrera() { return Array.from(document.querySelectorAll(".chk-carrera")); }
+
+// Devuelve {carreras_incluidas: "1,2"} o {} si están todas (sin filtrar).
+function parametrosCarreras() {
+  const excluidas = new Set(carrerasExcluidasGuardadas());
+  const casillas = casillasCarrera();
+  if (!casillas.some(c => excluidas.has(c.value))) return {};
+  return { carreras_incluidas: casillas.filter(c => !excluidas.has(c.value)).map(c => c.value).join(",") };
+}
+
+function actualizarContadorCarreras() {
+  const casillas = casillasCarrera();
+  const marcadas = casillas.filter(c => c.checked).length;
+  document.getElementById("contadorCarreras").textContent = marcadas + " de " + casillas.length;
+  const guardadas = new Set(carrerasExcluidasGuardadas());
+  const cambio = casillas.some(c => c.checked === guardadas.has(c.value));
+  document.getElementById("btnAplicarCarreras").disabled = !cambio;
+}
+
+function iniciarPanelCarreras() {
+  const excluidas = new Set(carrerasExcluidasGuardadas());
+  casillasCarrera().forEach(c => {
+    c.checked = !excluidas.has(c.value);
+    c.addEventListener("change", actualizarContadorCarreras);
+  });
+  document.querySelectorAll("#panelCarreras [data-accion]").forEach(boton =>
+    boton.addEventListener("click", () => {
+      const accion = boton.dataset.accion;
+      casillasCarrera().forEach(c => {
+        c.checked = accion === "todas" ? true : accion === "ninguna" ? false : !c.dataset.dual;
+      });
+      actualizarContadorCarreras();
+    }));
+  document.getElementById("btnAplicarCarreras").addEventListener("click", async () => {
+    const nuevas = casillasCarrera().filter(c => !c.checked).map(c => c.value);
+    localStorage.setItem(CLAVE_EXCLUIDAS, JSON.stringify(nuevas));
+    actualizarContadorCarreras();
+    actualizarEnlaceExcel();
+    const datos = await recargarGraficos();
+    if (datos) pintarTabla(datos);
+  });
+  actualizarContadorCarreras();
+}
 
 function esc(valor) {
   return String(valor ?? "").replace(/[&<>"']/g, c => ({
@@ -73,6 +170,7 @@ function actualizarEnlaceExcel() {
   const parametros = WISSEN.parametrosFiltro();
   const nivel = document.getElementById("filtroNivel").value;
   if (nivel) parametros.set("nivel", nivel);
+  Object.entries(parametrosCarreras()).forEach(([k, v]) => parametros.set(k, v));
   const boton = document.getElementById("btnExcelRiesgo");
   boton.href = boton.href.split("?")[0] + (parametros.toString() ? "?" + parametros : "");
 }
@@ -150,7 +248,7 @@ function pintarTabla(datos) {
 
 async function recargarGraficos() {
   try {
-    const datos = await WISSEN.obtener("/api/v1/riesgo/" + AMBITO + "/");
+    const datos = await WISSEN.obtener("/api/v1/riesgo/" + AMBITO + "/", parametrosCarreras());
     pintarTarjetas(datos);
     pintarGraficos(datos.resumen);
     return datos;
@@ -159,6 +257,7 @@ async function recargarGraficos() {
 window.recargarGraficos = recargarGraficos;
 
 document.addEventListener("DOMContentLoaded", async function () {
+  iniciarPanelCarreras();
   document.getElementById("filtroNivel").addEventListener("change", e => filtrarNivel(e.target.value));
   actualizarEnlaceExcel();
   const datos = await recargarGraficos();
