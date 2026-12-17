@@ -78,15 +78,17 @@
         pageLength: 15,
         lengthMenu: [10, 15, 25, 50, 100],
         dom: "<'row mb-2'<'col-md-6'B><'col-md-6'f>>t<'row mt-2'<'col-md-5'i><'col-md-7'p>>",
-        buttons: [
+        // dom.button.className reemplaza el "btn btn-secondary" que el tema Bootstrap 5
+        // de DataTables Buttons añade por defecto (se veía como un bloque gris).
+        buttons: { dom: { button: { className: "btn" } }, buttons: [
           { extend: "excelHtml5", text: '<i class="bi bi-file-earmark-excel"></i> Excel',
-            className: "btn btn-sm btn-outline-success" },
+            className: "btn-sm btn-outline-success" },
           { extend: "pdfHtml5", text: '<i class="bi bi-file-earmark-pdf"></i> PDF',
             orientation: "landscape", pageSize: "A4",
-            className: "btn btn-sm btn-outline-danger" },
+            className: "btn-sm btn-outline-danger" },
           { extend: "print", text: '<i class="bi bi-printer"></i> Imprimir',
-            className: "btn btn-sm btn-outline-secondary" },
-        ],
+            className: "btn-sm btn-outline-secondary" },
+        ] },
       };
       return new DataTable(selector, Object.assign(base, opciones || {}));
     },
