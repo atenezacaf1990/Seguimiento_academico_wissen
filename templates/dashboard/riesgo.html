@@ -91,6 +91,7 @@
         <th>Nivel</th><th>{{ persona.singular }}</th><th>Correo</th><th>Carrera(s)</th>
         <th class="text-end">Días máx.</th><th class="text-end">Prom.</th>
         <th class="text-end">Cursos</th><th>Último acceso</th>
+        {% if ambito == 'estudiantes' %}<th class="text-center">Contacto</th>{% endif %}
       </tr></thead>
       <tbody></tbody>
     </table>
@@ -164,6 +165,16 @@ function iniciarPanelCarreras() {
 function esc(valor) {
   return String(valor ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Mensaje sugerido; el tutor puede editarlo en WhatsApp antes de enviarlo.
+function enlaceWhatsapp(fila) {
+  const nombre = (fila.nombres_pila || "").split(" ")[0];
+  const nombrePropio = nombre.charAt(0) + nombre.slice(1).toLowerCase();
+  const texto = "Hola " + nombrePropio + ", te saludamos de WISSEN. Notamos que no has " +
+    "ingresado al aula virtual (EVA) desde hace " + fila.dias_max + " días. " +
+    "¿Podemos ayudarte en algo para que continúes con tus estudios?";
+  return "https://wa.me/" + fila.telefono + "?text=" + encodeURIComponent(texto);
 }
 
 function actualizarEnlaceExcel() {
@@ -240,7 +251,14 @@ function pintarTabla(datos) {
       { data: "dias_promedio", className: "text-end" },
       { data: "cursos_inactivos", className: "text-end" },
       { data: "ultimo_acceso", render: v => esc(v || "Sin registro") },
-    ],
+    ].concat(AMBITO === "estudiantes" ? [{
+      data: "telefono", orderable: false, className: "text-center", render: (v, tipo, fila) =>
+        tipo !== "display" ? (v || "") : v
+          ? '<a class="btn btn-sm btn-whatsapp" target="_blank" rel="noopener" href="' +
+            enlaceWhatsapp(fila) + '" title="Escribir por WhatsApp a +' + esc(v) + '">' +
+            '<i class="bi bi-whatsapp"></i></a>'
+          : '<span class="text-secondary small" title="Sin celular registrado">—</span>',
+    }] : []),
   });
   const nivel = document.getElementById("filtroNivel").value;
   if (nivel) filtrarNivel(nivel);

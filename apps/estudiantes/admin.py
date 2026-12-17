@@ -5,8 +5,8 @@ from apps.estudiantes.models import Estudiante, Matricula
 
 @admin.register(Estudiante)
 class EstudianteAdmin(admin.ModelAdmin):
-    list_display = ("apellidos", "nombres", "email", "activo")
-    search_fields = ("apellidos", "nombres", "email")
+    list_display = ("apellidos", "nombres", "email", "telefono_movil", "activo")
+    search_fields = ("apellidos", "nombres", "email", "cedula", "telefono_movil")
     list_filter = ("activo",)
 
 

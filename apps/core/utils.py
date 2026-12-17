@@ -80,3 +80,31 @@ def dividir_nombre_curso(shortname):
         "nivel": nivel,
         "jornada": jornada,
     }
+
+
+def normalizar_nombre(valor):
+    """Clave de comparación de nombres: mayúsculas, sin tildes/ñ y espacios simples."""
+    texto = normalizar_texto(valor).upper()
+    texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Z ]+", "", texto).strip()
+
+
+def normalizar_celular(valor, codigo_pais="593"):
+    """Celular a formato internacional sin '+' (el que usa wa.me) o '' si no es válido.
+
+    '0995701594' -> '593995701594'; '+593 98 750 0902' -> '593987500902';
+    '+1475802345' se respeta como número extranjero.
+    """
+    texto = normalizar_texto(valor)
+    digitos = re.sub(r"\D", "", texto)
+    if not digitos:
+        return ""
+    if digitos.startswith(codigo_pais):
+        return digitos if len(digitos) == 12 else ""  # 593 + 9 dígitos
+    if texto.startswith("+"):
+        return digitos if 10 <= len(digitos) <= 15 else ""
+    if len(digitos) == 10 and digitos.startswith("09"):
+        return codigo_pais + digitos[1:]
+    if len(digitos) == 9 and digitos.startswith("9"):
+        return codigo_pais + digitos
+    return ""

@@ -177,4 +177,6 @@ a:hover { color: var(--wissen-primario-claro); }
 .kpi.riesgo-CRITICO::after { background: #A81818; }
 .kpi.riesgo-ALTO::after { background: #E0553C; }
 .kpi.riesgo-MODERADO::after { background: #F0A020; }
+.btn-whatsapp { background: #25D366; color: #fff; border: none; padding: .2rem .55rem; }
+.btn-whatsapp:hover, .btn-whatsapp:focus { background: #1DA851; color: #fff; }
 .cursos-riesgo { font-size: .78rem; color: var(--texto-suave); }

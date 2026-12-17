@@ -191,7 +191,7 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
         hoja = libro.add_worksheet(persona["titulo"])
         fila_inicio = encabezado(hoja, persona["subtitulo"])
         columnas = [("Nivel de riesgo", 14), (persona["singular"], 34), ("Correo", 34),
-                    ("Carrera(s)", 40), ("Nivel(es)", 18), ("Días máx. sin ingresar", 12),
+                    ("Celular", 15), ("Carrera(s)", 40), ("Nivel(es)", 18), ("Días máx. sin ingresar", 12),
                     ("Promedio de días", 11), ("Cursos sin ingresar", 11),
                     ("Último acceso", 17), ("Cursos (días)", 60)]
         for indice, (nombre, ancho) in enumerate(columnas):
@@ -203,16 +203,21 @@ class ExportarRiesgoExcelView(LoginRequiredMixin, View):
             hoja.write(numero, 0, fila["nivel_texto"], por_nivel_negrita[fila["nivel"]])
             hoja.write(numero, 1, fila["nombre"], formato)
             hoja.write(numero, 2, fila["email"], formato)
-            hoja.write(numero, 3, fila["carreras"], formato)
-            hoja.write(numero, 4, fila["niveles"], formato)
-            hoja.write_number(numero, 5, fila["dias_max"], formato)
-            hoja.write_number(numero, 6, fila["dias_promedio"], formato)
-            hoja.write_number(numero, 7, fila["cursos_inactivos"], formato)
+            if fila["telefono"]:
+                hoja.write_url(numero, 3, f"https://wa.me/{fila['telefono']}", formato,
+                               string=f"+{fila['telefono']}")
+            else:
+                hoja.write(numero, 3, "", formato)
+            hoja.write(numero, 4, fila["carreras"], formato)
+            hoja.write(numero, 5, fila["niveles"], formato)
+            hoja.write_number(numero, 6, fila["dias_max"], formato)
+            hoja.write_number(numero, 7, fila["dias_promedio"], formato)
+            hoja.write_number(numero, 8, fila["cursos_inactivos"], formato)
             acceso = fila["ultimo_acceso"]
-            hoja.write(numero, 8, (timezone.localtime(acceso).strftime("%d/%m/%Y %H:%M")
+            hoja.write(numero, 9, (timezone.localtime(acceso).strftime("%d/%m/%Y %H:%M")
                                    if acceso else "Sin registro"), formato)
             cursos = "; ".join(f"{c['curso']} ({c['dias']})" for c in fila["cursos"])
-            hoja.write(numero, 9, cursos, formato)
+            hoja.write(numero, 10, cursos, formato)
         hoja.freeze_panes(fila_inicio + 1, 2)
         if filas:
             hoja.autofilter(fila_inicio, 0, fila_inicio + len(filas), len(columnas) - 1)

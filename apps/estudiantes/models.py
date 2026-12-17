@@ -9,6 +9,9 @@ class Estudiante(ModeloAuditable):
     nombres = models.CharField(max_length=150)
     apellidos = models.CharField(max_length=150)
     cedula = models.CharField(max_length=20, blank=True)
+    telefono_movil = models.CharField(
+        max_length=20, blank=True,
+        help_text="Celular del SGA en formato internacional (ej. 593991234567)")
     activo = models.BooleanField(default=True)
 
     class Meta:
@@ -22,6 +25,10 @@ class Estudiante(ModeloAuditable):
     @property
     def nombre_completo(self):
         return f"{self.nombres} {self.apellidos}".strip()
+
+    @property
+    def whatsapp_url(self):
+        return f"https://wa.me/{self.telefono_movil}" if self.telefono_movil else ""
 
 
 class Matricula(ModeloAuditable):
